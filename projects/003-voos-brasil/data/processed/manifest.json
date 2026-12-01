@@ -1,0 +1,128 @@
+{
+  "source_files": {
+    "VRA_20251.csv": {
+      "bytes": 12624287,
+      "etag": "\"6b0a7f37-c0a19f\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:13:59 GMT",
+      "retrieved_at": "2026-12-01T13:18:44+00:00",
+      "sha256_from_header": "71a14e755aa0d4c43636a36af9284d76d3585d9f148769c8c7f0a50c35612f66",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/01%20-%20Janeiro/VRA_20251.csv"
+    },
+    "VRA_202510.csv": {
+      "bytes": 12146336,
+      "etag": "\"6b0a7f38-b956a0\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:00 GMT",
+      "retrieved_at": "2026-12-01T13:21:06+00:00",
+      "sha256_from_header": "e7c18f0d3969b73bc2248122b950bad8ff42a76587a98aad7117c8746e54675b",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/10%20-%20Outubro/VRA_202510.csv"
+    },
+    "VRA_202511.csv": {
+      "bytes": 11631487,
+      "etag": "\"6b0a7f38-b17b7f\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:00 GMT",
+      "retrieved_at": "2026-12-01T13:21:15+00:00",
+      "sha256_from_header": "d4ac09a07f448244d915e7f1789a2dca633479f2f166129ee5092088c654b0ef",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/11%20-%20Novembro/VRA_202511.csv"
+    },
+    "VRA_202512.csv": {
+      "bytes": 12526138,
+      "etag": "\"6b0a7f3a-bf223a\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:02 GMT",
+      "retrieved_at": "2026-12-01T13:21:25+00:00",
+      "sha256_from_header": "eb0a57b4a7d0a8af90ef4b650e4694d43a543a2891af69e9ecd0dcb9c45feccd",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/12%20-%20Dezembro/VRA_202512.csv"
+    },
+    "VRA_20252.csv": {
+      "bytes": 11127859,
+      "etag": "\"6b0a7f3a-a9cc33\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:02 GMT",
+      "retrieved_at": "2026-12-01T13:19:02+00:00",
+      "sha256_from_header": "697635bce05360ed2d7450bde8b6291d08ad17b46407443a7d7f07d473bc8817",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/02%20-%20Fevereiro/VRA_20252.csv"
+    },
+    "VRA_20253.csv": {
+      "bytes": 11610255,
+      "etag": "\"6b0a7f3b-b1288f\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:03 GMT",
+      "retrieved_at": "2026-12-01T13:19:18+00:00",
+      "sha256_from_header": "d9629a2dad9d340df69a82ea7e5cd9e869f9ca1f0568d97de58be4955ffb45c7",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/03%20-%20Mar%C3%A7o/VRA_20253.csv"
+    },
+    "VRA_20254.csv": {
+      "bytes": 11460739,
+      "etag": "\"6b0a7f3c-aee083\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:04 GMT",
+      "retrieved_at": "2026-12-01T13:19:40+00:00",
+      "sha256_from_header": "d6ce407216a687775e67cd47db883a09273c97939a1252173395a7f64f1b76a1",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/04%20-%20Abril/VRA_20254.csv"
+    },
+    "VRA_20255.csv": {
+      "bytes": 11756205,
+      "etag": "\"6b0a7f3d-b362ad\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:05 GMT",
+      "retrieved_at": "2026-12-01T13:19:59+00:00",
+      "sha256_from_header": "f73bb4ffff63cf64384f0b0fd24a3c3e2e2869a982aef05131a721ee09b0d12e",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/05%20-%20Maio/VRA_20255.csv"
+    },
+    "VRA_20256.csv": {
+      "bytes": 11499381,
+      "etag": "\"6b0a7f3e-af7775\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:06 GMT",
+      "retrieved_at": "2026-12-01T13:20:13+00:00",
+      "sha256_from_header": "02f3aa3f47f986482bf04271035fb13e22517c49ff656f933f10edc93e41f0a4",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/06%20-%20Junho/VRA_20256.csv"
+    },
+    "VRA_20257.csv": {
+      "bytes": 12460538,
+      "etag": "\"6b0a7f3f-be21fa\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:07 GMT",
+      "retrieved_at": "2026-12-01T13:20:28+00:00",
+      "sha256_from_header": "d520bbf3f55a1c589fbd37d091d043a1d95c0e3ee853cad34b7906ae1b93f8a0",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/07%20-%20Julho/VRA_20257.csv"
+    },
+    "VRA_20258.csv": {
+      "bytes": 12040696,
+      "etag": "\"6b0a7f40-b7b9f8\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:08 GMT",
+      "retrieved_at": "2026-12-01T13:20:41+00:00",
+      "sha256_from_header": "83f6b6b3ce74283d7ab7b04890f83c384e947802211c00651761b24e257a753c",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/08%20-%20Agosto/VRA_20258.csv"
+    },
+    "VRA_20259.csv": {
+      "bytes": 11667712,
+      "etag": "\"6b0a7f41-b20900\"",
+      "generated_on": "2026-11-28",
+      "last_modified": "Sat, 28 Nov 2026 07:14:09 GMT",
+      "retrieved_at": "2026-12-01T13:20:56+00:00",
+      "sha256_from_header": "48d6def4ba80961537551a2185a1068cef5003fac76f3a673d979ac495a3f333",
+      "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/09%20-%20Setembro/VRA_20259.csv"
+    }
+  },
+  "population_steps": {
+    "all rows": 1006113,
+    "domestic passenger line (N)": 805217,
+    "regular flight (DI 0)": 783307,
+    "realised": 769824,
+    "scheduled departure known": 769824
+  },
+  "date_errors": {
+    "ordinary_range_minutes": [
+      -30.0,
+      360.0
+    ],
+    "corrected": 387,
+    "dropped": 76
+  },
+  "departures": 769748
+}
