@@ -15,6 +15,7 @@ RETRIEVAL_PATH = RAW_DIR / "retrieval.json"
 PROCESSED_DIR = PROJECT_DIR / "data" / "processed"
 DEPARTURES_PATH = PROCESSED_DIR / "departures.parquet"
 MANIFEST_PATH = PROCESSED_DIR / "manifest.json"
+DATE_ERRORS_PATH = PROCESSED_DIR / "date_errors.parquet"
 
 # ANAC's column names, in file order, and the English names used from here on.
 COLUMNS = {
@@ -121,13 +122,30 @@ def main() -> None:
     low, high = (
         departures.loc[~corrected, "delay_minutes"].quantile([0.0005, 0.9995]).to_list()
     )
+    # Every row the rule touches, before and after, kept for the audit.
+    audit_columns = [
+        "airline",
+        "flight_number",
+        "origin",
+        "destination",
+        "scheduled_departure",
+        "actual_departure",
+        "source_file",
+    ]
+    date_errors = departures.loc[corrected, audit_columns].assign(
+        recorded_delay_minutes=departures["delay_minutes"], days_off=days_off
+    )
     departures["delay_minutes"] -= days_off * MINUTES_PER_DAY
     departures["date_corrected"] = corrected
     implausible = corrected & ~departures["delay_minutes"].between(low, high)
+    date_errors = date_errors.assign(
+        corrected_delay_minutes=departures["delay_minutes"], kept=~implausible
+    )
     departures = departures.loc[~implausible, OUTPUT_COLUMNS]
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     departures.to_parquet(DEPARTURES_PATH, index=False)
+    date_errors.to_parquet(DATE_ERRORS_PATH, index=False)
     # No build time in the manifest: the same raw files give the same manifest,
     # so a diff shows only real changes.
     manifest = {
