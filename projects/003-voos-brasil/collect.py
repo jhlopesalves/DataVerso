@@ -27,7 +27,25 @@ TIMEOUT_SECONDS = 30
 
 
 def list_entries(session: requests.Session, url: str) -> list[str]:
-    """Return the links of an nginx index page, without the parent-folder link."""
+    """Return the links of an nginx index page, without the parent-folder link.
+
+    Parameters
+    ----------
+    session : requests.Session
+        Session carrying the retry policy and the project's User-Agent.
+    url : str
+        Address of the index page, ending in ``/``.
+
+    Returns
+    -------
+    list[str]
+        Percent-encoded ``href`` values in listing order; folders end in ``/``.
+
+    Raises
+    ------
+    requests.HTTPError
+        If the server answers with an error status.
+    """
     response = session.get(url, timeout=TIMEOUT_SECONDS)
     # Turn an HTTP error status (404, 500...) into an exception instead of HTML.
     response.raise_for_status()
