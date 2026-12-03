@@ -117,12 +117,9 @@
     "scheduled departure known": 769824
   },
   "date_errors": {
-    "ordinary_range_minutes": [
-      -30.0,
-      360.0
-    ],
-    "corrected": 387,
-    "dropped": 76
+    "tolerance_minutes": 114.0,
+    "corrected": 388,
+    "kept_as_recorded": 75
   },
-  "departures": 769748
+  "departures": 769824
 }

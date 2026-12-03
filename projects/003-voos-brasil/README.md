@@ -30,18 +30,25 @@ run on each file before concatenation.
 
 | Output | Contents |
 | --- | --- |
-| `departures.parquet` | Selected departures after applying the provisional whole-day correction rule. |
-| `date_errors.parquet` | Original timestamps, recorded and residual delays, estimated day displacement and retention decision for flagged departures. |
-| `manifest.json` | Source provenance, cumulative population counts, correction totals and output row count. |
+| `departures.parquet` | All selected departures, with corrected delays marked by `date_corrected`. |
+| `date_errors.parquet` | All flagged departures with original timestamps, recorded and residual delays, estimated day displacement, signed calendar-date gap and classification. |
+| `manifest.json` | Source provenance, cumulative population counts, date-error tolerance and classification counts, and output row count. |
 
-The provisional rule retains the original timestamps. It estimates day
-displacement by rounding to the nearest integer with ties to even. For
-flagged departures, it accepts residual delays within the inclusive
-0.05th–99.95th percentile interval of the unflagged delays, with linear
-interpolation. Flight records need independent evidence to establish whether
-a flagged delay reflects a date error. The audit has zero rows when nothing
-is flagged, and the departures table has zero rows when all records are
-excluded. Both retain their schemas.
+The rule divides each recorded delay by 1,440 minutes and rounds to the
+nearest integer with ties to even. A non-zero result flags the row. The
+tolerance is the 99th percentile of absolute unflagged delays, calculated with
+linear interpolation. Subtracting the rounded whole-day displacement gives
+the residual delay. When its magnitude is at most the tolerance, the build
+classifies the row as `date error` and uses the residual. Otherwise, the build
+classifies it as `long delay` and uses the recorded delay. With no unflagged
+departures, the manifest records a null tolerance and flagged delays stay as
+recorded. The departure table retains every selected row and its original
+timestamps. The audit retains its schema even when no rows are flagged.
+
+Calendar-date gaps, close departure times of day and the agreement between
+scheduled and actual flight durations support the rule. These patterns
+provide evidence at the group level. The classification of any individual
+flight remains provisional.
 
 Downloads and build outputs are staged before replacement. Each rename is
 atomic. The raw file and retrieval manifest, and the three processed outputs,

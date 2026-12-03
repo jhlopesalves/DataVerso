@@ -74,10 +74,14 @@ def test_build_uses_only_manifest_files_and_preserves_output_contracts(
         "date_corrected",
         "source_file",
     ]
-    assert departures["flight_number"].tolist() == ["0042", "0043"]
-    assert departures["source_file"].tolist() == [january.name, february.name]
-    assert departures["delay_minutes"].tolist() == [5.0, 5.0]
-    assert departures["date_corrected"].tolist() == [False, True]
+    assert departures["flight_number"].tolist() == ["0042", "0043", "0044"]
+    assert departures["source_file"].tolist() == [
+        january.name,
+        february.name,
+        february.name,
+    ]
+    assert departures["delay_minutes"].tolist() == [5.0, 5.0, 1460.0]
+    assert departures["date_corrected"].tolist() == [False, True, False]
     assert departures.loc[1, "actual_departure"] == pd.Timestamp("2025-02-01 13:05:00")
 
     errors = pd.read_parquet(processed / "date_errors.parquet")
@@ -94,10 +98,12 @@ def test_build_uses_only_manifest_files_and_preserves_output_contracts(
         "recorded_delay_minutes",
         "days_off",
         "corrected_delay_minutes",
-        "kept",
+        "calendar_gap_days",
+        "classification",
     ]
     assert errors["flight_number"].tolist() == ["0043", "0044"]
-    assert errors["kept"].tolist() == [True, False]
+    assert errors["calendar_gap_days"].tolist() == [1, 1]
+    assert errors["classification"].tolist() == ["date error", "long delay"]
     manifest_path = processed / "manifest.json"
     manifest = manifest_path.read_text(encoding="utf-8")
     assert json.loads(manifest) == {
@@ -110,11 +116,11 @@ def test_build_uses_only_manifest_files_and_preserves_output_contracts(
             "scheduled departure known": 3,
         },
         "date_errors": {
-            "ordinary_range_minutes": [5.0, 5.0],
+            "tolerance_minutes": 5.0,
             "corrected": 1,
-            "dropped": 1,
+            "kept_as_recorded": 1,
         },
-        "departures": len(departures),
+        "departures": 3,
     }
 
     build.main()
@@ -130,9 +136,9 @@ def test_staging_failure_preserves_existing_outputs(
         population_steps={"all rows": 1},
         departures=1,
         date_errors={
-            "ordinary_range_minutes": [0.0, 0.0],
+            "tolerance_minutes": 0.0,
             "corrected": 0,
-            "dropped": 0,
+            "kept_as_recorded": 0,
         },
     )
     frame = pd.DataFrame({"flight_number": ["0042"]})

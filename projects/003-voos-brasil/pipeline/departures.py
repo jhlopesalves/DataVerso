@@ -7,15 +7,17 @@ import pandas as pd
 from pipeline.schema import AUDIT_COLUMNS
 
 MINUTES_PER_DAY = 24 * 60
-ORDINARY_DELAY_QUANTILES = [0.0005, 0.9995]
+# Accept a correction only if it lands on a delay no larger in magnitude than
+# 99% of ordinary delays.
+ORDINARY_DELAY_MAGNITUDE_QUANTILE = 0.99
 
 
 class DateErrorSummary(TypedDict):
-    """Counts and delay bounds from the provisional correction rule."""
+    """Empirical tolerance and counts of corrected and retained flagged delays."""
 
-    ordinary_range_minutes: list[float]
+    tolerance_minutes: float | None
     corrected: int
-    dropped: int
+    kept_as_recorded: int
 
 
 def select_population(
@@ -69,12 +71,12 @@ def calculate_delays(departures: pd.DataFrame) -> pd.DataFrame:
 def correct_date_errors(
     departures: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, DateErrorSummary]:
-    """Apply the existing heuristic for suspected whole-day date errors.
+    """Classify flagged delays and correct those consistent with a date error.
 
-    Flag delays whose nearest whole-day displacement is non-zero. Subtract
-    that displacement and retain flagged observations only when their
-    residual delays fall within the central 99.9% quantile interval of
-    unflagged delays.
+    Flag delays with a non-zero whole-day displacement, rounding ties to even.
+    Subtract that displacement if the residual magnitude is at most the 99th
+    percentile of unflagged delay magnitudes, using linear interpolation.
+    Keep other flagged delays as recorded and classify them as long delays.
 
     Parameters
     ----------
@@ -84,15 +86,17 @@ def correct_date_errors(
 
     Returns
     -------
-    tuple
-        Cleaned departures, an audit of all flagged observations, and
-        correction statistics for the build manifest.
+    tuple of pandas.DataFrame, pandas.DataFrame and DateErrorSummary
+        All departures, an audit of all flagged observations, and the
+        tolerance and classification counts for the build manifest. If no
+        unflagged delays are available, the tolerance is None and all flagged
+        delays stay as recorded.
 
     Notes
     -----
-    This heuristic does not establish that flagged observations contain
-    genuine date errors. Original timestamps are preserved, so corrected
-    delays may differ from those implied by the recorded timestamps.
+    Calendar gaps, close departure times of day and consistent scheduled and
+    actual flight durations support the rule. Individual classifications
+    remain unverified. All original timestamps are preserved.
     """
     recorded_delay = departures["delay_minutes"]
 
@@ -100,37 +104,42 @@ def correct_date_errors(
     days_off = (recorded_delay / MINUTES_PER_DAY).round()
     flagged = days_off.ne(0)
 
-    # Estimate plausibility bounds from the unflagged reference population.
-    low, high = (
+    tolerance = float(
         recorded_delay.loc[~flagged]
-        .quantile(ORDINARY_DELAY_QUANTILES, interpolation="linear")
-        .to_list()
+        .abs()
+        .quantile(ORDINARY_DELAY_MAGNITUDE_QUANTILE, interpolation="linear")
     )
 
     corrected_delay = recorded_delay - days_off * MINUTES_PER_DAY
+    date_corrected = flagged & corrected_delay.abs().le(tolerance)
 
-    # Only flagged observations are subject to the residual-delay bounds.
-    implausible = flagged & ~corrected_delay.between(low, high)
-    kept = ~implausible
-
-    # Match the mask on both sides of each assignment so pandas preserves
-    # the selected index even when no rows match.
-    date_errors = departures.loc[flagged, AUDIT_COLUMNS].assign(
+    flagged_departures = departures.loc[flagged, AUDIT_COLUMNS]
+    # Compare the calendar dates independently of the rounded delay.
+    calendar_gap = (
+        flagged_departures["actual_departure"].dt.normalize()
+        - flagged_departures["scheduled_departure"].dt.normalize()
+    )
+    date_errors = flagged_departures.assign(
         recorded_delay_minutes=recorded_delay.loc[flagged],
         days_off=days_off.loc[flagged],
         corrected_delay_minutes=corrected_delay.loc[flagged],
-        kept=kept.loc[flagged],
+        calendar_gap_days=calendar_gap.dt.days,
+        classification=(
+            date_corrected.loc[flagged]
+            .map({True: "date error", False: "long delay"})
+            .astype("str")
+        ),
     )
 
-    cleaned = departures.loc[kept].assign(
-        delay_minutes=corrected_delay.loc[kept],
-        date_corrected=flagged.loc[kept],
+    cleaned = departures.assign(
+        delay_minutes=recorded_delay.mask(date_corrected, corrected_delay),
+        date_corrected=date_corrected,
     )
 
     summary: DateErrorSummary = {
-        "ordinary_range_minutes": [low, high],
-        "corrected": int((flagged & kept).sum()),
-        "dropped": int(implausible.sum()),
+        "tolerance_minutes": tolerance if pd.notna(tolerance) else None,
+        "corrected": int(date_corrected.sum()),
+        "kept_as_recorded": int((flagged & ~date_corrected).sum()),
     }
 
     return cleaned, date_errors, summary
