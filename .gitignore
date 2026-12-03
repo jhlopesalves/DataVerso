@@ -11,6 +11,8 @@ dist/
 
 # Development caches
 .ruff_cache/
+.mypy_cache/
+.pytest_cache/
 
 # Jupyter
 .ipynb_checkpoints/
