@@ -15,6 +15,7 @@ class BuildManifest(TypedDict):
     """Provenance, cumulative population counts and correction totals."""
 
     source_files: Retrieval
+    study_year: int
     population_steps: dict[str, int]
     date_errors: DateErrorSummary
     departures: int

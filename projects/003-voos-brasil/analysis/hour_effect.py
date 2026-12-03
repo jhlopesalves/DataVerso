@@ -8,7 +8,6 @@ from statsmodels.stats.proportion import proportion_confint  # type: ignore[impo
 
 from analysis.adjustment import PARAMETER_DRAWS, fit_adjusted_shares
 from pipeline.departures import MINUTES_PER_DAY
-from pipeline.schema import AUDIT_COLUMNS
 
 # ANAC and industry punctuality convention: strictly more than 15 minutes late.
 LATE_THRESHOLD_MINUTES = 15
@@ -163,23 +162,10 @@ def delay_quantiles_by_bin(
 
 
 def robustness_shares(
-    flights: pd.DataFrame, date_errors: pd.DataFrame
+    flights: pd.DataFrame,
 ) -> tuple[pd.DataFrame, dict[str, int]]:
     """Compare delay thresholds, date-error treatments and origin local time."""
     corrected = flights["date_corrected"]
-    recorded = date_errors.loc[
-        date_errors["classification"].eq("date error"),
-        [*AUDIT_COLUMNS, "recorded_delay_minutes"],
-    ].drop_duplicates()
-    # Actual and scheduled timestamps are retained in both build outputs.
-    matched = flights.loc[corrected, AUDIT_COLUMNS].merge(
-        recorded, on=AUDIT_COLUMNS, how="left", sort=False, validate="many_to_one"
-    )
-    if matched["recorded_delay_minutes"].isna().any():
-        raise ValueError("A corrected departure has no recorded delay in the audit")
-    recorded_delays = flights["delay_minutes"].copy()
-    recorded_delays.loc[corrected] = matched["recorded_delay_minutes"].to_numpy()
-
     airports = airportsdata.load("ICAO")
     zone_by_origin = {
         code: airport["tz"] for code, airport in airports.items() if airport["tz"]
@@ -207,7 +193,7 @@ def robustness_shares(
             "brasilia",
         ),
         (
-            flights.assign(delay_minutes=recorded_delays),
+            flights.assign(delay_minutes=flights["recorded_delay_minutes"]),
             LATE_THRESHOLD_MINUTES,
             "recorded_delay",
             "brasilia",
@@ -230,7 +216,7 @@ def robustness_shares(
 
 
 def analyse_departures(
-    departures: pd.DataFrame, date_errors: pd.DataFrame
+    departures: pd.DataFrame,
 ) -> tuple[dict[str, pd.DataFrame], dict[str, object]]:
     """Build all analysis tables and collect their methodological metadata."""
     scheduled = departures["scheduled_departure"].dt
@@ -264,7 +250,7 @@ def analyse_departures(
             validate="one_to_one",
         )
     )
-    robustness, unknown_origins = robustness_shares(flights, date_errors)
+    robustness, unknown_origins = robustness_shares(flights)
     month_hour = summarise_shares(
         flights,
         ["month", "hour"],

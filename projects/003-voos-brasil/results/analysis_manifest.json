@@ -14,10 +14,10 @@
     ],
     "source_time_zone": "America/Sao_Paulo"
   },
-  "calendar_days": 366,
+  "calendar_days": 365,
   "model": {
-    "departures": 769824,
-    "grouped_binomial_rows": 374196,
+    "departures": 769823,
+    "grouped_binomial_rows": 374195,
     "parameters": 194,
     "converged": true,
     "iterations": 6,

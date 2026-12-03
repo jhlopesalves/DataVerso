@@ -38,7 +38,10 @@ def test_build_uses_only_manifest_files_and_preserves_output_contracts(
             },
         ],
     )
-    retrieval = {path.name: retrieval_record(path) for path in [february, january]}
+    remaining = [write_vra(f"VRA_2025{month}.csv", []) for month in range(3, 13)]
+    retrieval = {
+        path.name: retrieval_record(path) for path in [february, january, *remaining]
+    }
     (tmp_path / "retrieval.json").write_text(json.dumps(retrieval), encoding="utf-8")
     (tmp_path / "unrecorded.csv").write_text("bad header", encoding="utf-8")
     processed = tmp_path / "processed"
@@ -58,6 +61,7 @@ def test_build_uses_only_manifest_files_and_preserves_output_contracts(
         "scheduled_arrival": "datetime64[us]",
         "actual_arrival": "datetime64[us]",
         "delay_minutes": "float64",
+        "recorded_delay_minutes": "float64",
         "date_corrected": "bool",
         "source_file": "str",
     }
@@ -71,6 +75,7 @@ def test_build_uses_only_manifest_files_and_preserves_output_contracts(
         "scheduled_arrival",
         "actual_arrival",
         "delay_minutes",
+        "recorded_delay_minutes",
         "date_corrected",
         "source_file",
     ]
@@ -81,6 +86,7 @@ def test_build_uses_only_manifest_files_and_preserves_output_contracts(
         february.name,
     ]
     assert departures["delay_minutes"].tolist() == [5.0, 5.0, 1460.0]
+    assert departures["recorded_delay_minutes"].tolist() == [5.0, 1445.0, 1460.0]
     assert departures["date_corrected"].tolist() == [False, True, False]
     assert departures.loc[1, "actual_departure"] == pd.Timestamp("2025-02-01 13:05:00")
 
@@ -97,23 +103,25 @@ def test_build_uses_only_manifest_files_and_preserves_output_contracts(
         "source_file",
         "recorded_delay_minutes",
         "days_off",
-        "corrected_delay_minutes",
+        "candidate_delay_minutes",
         "calendar_gap_days",
         "classification",
     ]
     assert errors["flight_number"].tolist() == ["0043", "0044"]
     assert errors["calendar_gap_days"].tolist() == [1, 1]
-    assert errors["classification"].tolist() == ["date error", "long delay"]
+    assert errors["classification"].tolist() == ["suspected date error", "long delay"]
     manifest_path = processed / "manifest.json"
     manifest = manifest_path.read_text(encoding="utf-8")
     assert json.loads(manifest) == {
         "source_files": retrieval,
+        "study_year": 2025,
         "population_steps": {
             "all rows": 3,
             "domestic passenger line (N)": 3,
             "regular flight (DI 0)": 3,
             "realised": 3,
             "scheduled departure known": 3,
+            "scheduled in 2025": 3,
         },
         "date_errors": {
             "tolerance_minutes": 5.0,
@@ -127,12 +135,27 @@ def test_build_uses_only_manifest_files_and_preserves_output_contracts(
     assert manifest_path.read_text(encoding="utf-8") == manifest
 
 
+def test_build_requires_all_months(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Report the missing month before opening any of the source CSVs."""
+    retrieval: dict[str, dict[str, str]] = {
+        f"VRA_2025{month}.csv": {} for month in range(1, 12)
+    }
+    (tmp_path / "retrieval.json").write_text(json.dumps(retrieval), encoding="utf-8")
+    monkeypatch.setattr(build, "RAW_DIR", tmp_path)
+
+    with pytest.raises(ValueError, match=r"Missing months by year: 2025: \[12\]"):
+        build.main()
+
+
 def test_staging_failure_preserves_existing_outputs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Keep the previous output set if the second Parquet write fails."""
     manifest = BuildManifest(
         source_files={},
+        study_year=2025,
         population_steps={"all rows": 1},
         departures=1,
         date_errors={

@@ -7,7 +7,7 @@ import pandas as pd
 
 from pipeline.departures import select_population
 from pipeline.ingestion import read_vra_files
-from pipeline.provenance import read_retrieval, verify_source_hashes
+from pipeline.provenance import read_retrieval, require_study_year, verify_source_hashes
 
 SQL_PATH = Path(__file__).with_suffix(".sql")
 RAW_DIR = SQL_PATH.parents[1] / "data" / "raw"
@@ -34,9 +34,10 @@ def audit_population(flights: pd.DataFrame) -> dict[str, pd.DataFrame]:
 def main() -> None:
     """Print diagnostics for all source records and the selected departures."""
     retrieval = read_retrieval(RAW_DIR / "retrieval.json")
+    study_year = require_study_year(retrieval)
     verify_source_hashes(RAW_DIR, retrieval)
     flights = read_vra_files(RAW_DIR, sorted(retrieval), preserve_timestamp_text=True)
-    selected, _ = select_population(flights)
+    selected, _ = select_population(flights, study_year)
 
     for label, frame in (
         ("All source records", flights),

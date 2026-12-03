@@ -41,6 +41,7 @@ OUTPUT_COLUMNS = [
     "destination",
     *TIME_COLUMNS,
     "delay_minutes",
+    "recorded_delay_minutes",
     "date_corrected",
     "source_file",
 ]

@@ -21,7 +21,7 @@ class DateErrorSummary(TypedDict):
 
 
 def select_population(
-    flights: pd.DataFrame,
+    flights: pd.DataFrame, study_year: int
 ) -> tuple[pd.DataFrame, dict[str, int]]:
     """Select domestic regular passenger flights that departed.
 
@@ -29,6 +29,8 @@ def select_population(
     ----------
     flights
         Normalised and validated flight records.
+    study_year
+        Calendar year of the scheduled departures in scope.
 
     Returns
     -------
@@ -42,6 +44,9 @@ def select_population(
         "regular flight (DI 0)": flights["di_code"].eq("0"),
         "realised": flights["status"].eq("REALIZADO"),
         "scheduled departure known": flights["scheduled_departure"].notna(),
+        f"scheduled in {study_year}": flights["scheduled_departure"].dt.year.eq(
+            study_year
+        ),
     }
 
     in_population = pd.Series(True, index=flights.index)
@@ -71,7 +76,7 @@ def calculate_delays(departures: pd.DataFrame) -> pd.DataFrame:
 def correct_date_errors(
     departures: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, DateErrorSummary]:
-    """Classify flagged delays and correct those consistent with a date error.
+    """Classify flagged delays and correct suspected whole-day date errors.
 
     Flag delays with a non-zero whole-day displacement, rounding ties to even.
     Subtract that displacement if the residual magnitude is at most the 99th
@@ -92,9 +97,9 @@ def correct_date_errors(
 
     Notes
     -----
-    Calendar gaps, close departure times of day and consistent scheduled and
-    actual flight durations support the rule. Individual classifications
-    remain unverified. All original timestamps are preserved.
+    The audit keeps the calendar gap and the original timestamps for
+    inspecting agreement between the scheduled and actual flight durations.
+    The rule uses only departure-delay arithmetic.
     """
     recorded_delay = departures["delay_minutes"]
 
@@ -108,8 +113,8 @@ def correct_date_errors(
         .quantile(ORDINARY_DELAY_MAGNITUDE_QUANTILE, interpolation="linear")
     )
 
-    corrected_delay = recorded_delay - days_off * MINUTES_PER_DAY
-    date_corrected = flagged & corrected_delay.abs().le(tolerance)
+    candidate_delay = recorded_delay - days_off * MINUTES_PER_DAY
+    date_corrected = flagged & candidate_delay.abs().le(tolerance)
 
     flagged_departures = departures.loc[flagged, AUDIT_COLUMNS]
     # Compare the calendar dates independently of the rounded delay.
@@ -120,17 +125,18 @@ def correct_date_errors(
     date_errors = flagged_departures.assign(
         recorded_delay_minutes=recorded_delay.loc[flagged],
         days_off=days_off.loc[flagged],
-        corrected_delay_minutes=corrected_delay.loc[flagged],
+        candidate_delay_minutes=candidate_delay.loc[flagged],
         calendar_gap_days=calendar_gap.dt.days,
         classification=(
             date_corrected.loc[flagged]
-            .map({True: "date error", False: "long delay"})
+            .map({True: "suspected date error", False: "long delay"})
             .astype("str")
         ),
     )
 
     cleaned = departures.assign(
-        delay_minutes=recorded_delay.mask(date_corrected, corrected_delay),
+        delay_minutes=recorded_delay.mask(date_corrected, candidate_delay),
+        recorded_delay_minutes=recorded_delay,
         date_corrected=date_corrected,
     )
 

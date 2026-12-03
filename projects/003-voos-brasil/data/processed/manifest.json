@@ -109,17 +109,19 @@
       "url": "https://sistemas.anac.gov.br/dadosabertos/Voos%20e%20opera%C3%A7%C3%B5es%20a%C3%A9reas/Voo%20Regular%20Ativo%20%28VRA%29/2025/09%20-%20Setembro/VRA_20259.csv"
     }
   },
+  "study_year": 2025,
   "population_steps": {
     "all rows": 1006113,
     "domestic passenger line (N)": 805217,
     "regular flight (DI 0)": 783307,
     "realised": 769824,
-    "scheduled departure known": 769824
+    "scheduled departure known": 769824,
+    "scheduled in 2025": 769823
   },
   "date_errors": {
     "tolerance_minutes": 114.0,
     "corrected": 388,
     "kept_as_recorded": 75
   },
-  "departures": 769824
+  "departures": 769823
 }

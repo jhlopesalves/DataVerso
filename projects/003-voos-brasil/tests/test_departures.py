@@ -19,6 +19,7 @@ def test_cumulative_population_selection_preserves_index_and_input(
         {**flight, "di_code": "1"},
         {**flight, "status": "CANCELADO", "actual_departure": "null"},
         {**flight, "scheduled_departure": ""},
+        {**flight, "scheduled_departure": "2026-01-01 00:00:00"},
     ]
     flights = normalise_schema(
         pd.DataFrame(
@@ -26,19 +27,20 @@ def test_cumulative_population_selection_preserves_index_and_input(
                 {original: row[name] for original, name in COLUMNS.items()}
                 for row in records
             ],
-            index=[30, 5, 17, 91, 12],
+            index=[30, 5, 17, 91, 12, 32],
         ).replace("null", None)
     )
     original = flights.copy(deep=True)
 
-    selected, counts = select_population(flights)
+    selected, counts = select_population(flights, study_year=2025)
 
     assert counts == {
-        "all rows": 5,
-        "domestic passenger line (N)": 4,
-        "regular flight (DI 0)": 3,
-        "realised": 2,
-        "scheduled departure known": 1,
+        "all rows": 6,
+        "domestic passenger line (N)": 5,
+        "regular flight (DI 0)": 4,
+        "realised": 3,
+        "scheduled departure known": 2,
+        "scheduled in 2025": 1,
     }
     assert_frame_equal(selected, original.loc[[30]])
     assert_frame_equal(flights, original)
@@ -90,10 +92,17 @@ def _departures_for_delays(
 @pytest.mark.parametrize(
     ("scheduled", "actual", "recorded", "residual", "gap", "classification"),
     [
-        ("2025-01-20 03:20", "2025-01-19 02:45", -1475, -35, -1, "date error"),
+        (
+            "2025-01-20 03:20",
+            "2025-01-19 02:45",
+            -1475,
+            -35,
+            -1,
+            "suspected date error",
+        ),
         ("2025-01-20 08:10", "2025-01-20 20:17", 727, -713, 0, "long delay"),
         ("2025-01-20 08:10", "2025-01-21 05:16", 1266, -174, 1, "long delay"),
-        ("2025-01-31 13:00", "2025-03-03 12:55", 44635, -5, 31, "date error"),
+        ("2025-01-31 13:00", "2025-03-03 12:55", 44635, -5, 31, "suspected date error"),
     ],
     ids=["early", "same-day-long-delay", "overnight-long-delay", "month-offset"],
 )
@@ -119,7 +128,7 @@ def test_flagged_delay_classification(
             source_file="VRA_20251.csv"
         )
     )
-    date_corrected = classification == "date error"
+    date_corrected = classification == "suspected date error"
 
     cleaned, audit, summary = correct_date_errors(departures)
 
@@ -132,10 +141,11 @@ def test_flagged_delay_classification(
         45.0,
         residual if date_corrected else recorded,
     ]
+    assert cleaned["recorded_delay_minutes"].tolist() == [45.0, recorded]
     assert cleaned["date_corrected"].tolist() == [False, date_corrected]
     assert audit.index.tolist() == [7]
     assert audit["recorded_delay_minutes"].tolist() == [recorded]
-    assert audit["corrected_delay_minutes"].tolist() == [residual]
+    assert audit["candidate_delay_minutes"].tolist() == [residual]
     assert audit["calendar_gap_days"].tolist() == [gap]
     assert audit["classification"].tolist() == [classification]
 
@@ -189,11 +199,16 @@ def test_half_day_ties_round_to_zero_and_leave_a_typed_empty_audit(
         "corrected": 0,
         "kept_as_recorded": 0,
     }
-    assert_frame_equal(cleaned, departures.assign(date_corrected=False))
+    assert_frame_equal(
+        cleaned,
+        departures.assign(
+            recorded_delay_minutes=departures["delay_minutes"], date_corrected=False
+        ),
+    )
     empty_audit = departures.iloc[:0][AUDIT_COLUMNS].assign(
         recorded_delay_minutes=0.0,
         days_off=0.0,
-        corrected_delay_minutes=0.0,
+        candidate_delay_minutes=0.0,
         calendar_gap_days=pd.Series(dtype="int64"),
         classification=pd.Series(dtype="str"),
     )
