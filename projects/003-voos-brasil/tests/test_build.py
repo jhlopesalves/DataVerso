@@ -109,7 +109,10 @@ def test_build_uses_only_manifest_files_and_preserves_output_contracts(
     ]
     assert errors["flight_number"].tolist() == ["0043", "0044"]
     assert errors["calendar_gap_days"].tolist() == [1, 1]
-    assert errors["classification"].tolist() == ["suspected date error", "long delay"]
+    assert errors["classification"].tolist() == [
+        "suspected date error",
+        "kept as recorded",
+    ]
     manifest_path = processed / "manifest.json"
     manifest = manifest_path.read_text(encoding="utf-8")
     assert json.loads(manifest) == {

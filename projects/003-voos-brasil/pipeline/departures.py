@@ -81,7 +81,7 @@ def correct_date_errors(
     Flag delays with a non-zero whole-day displacement, rounding ties to even.
     Subtract that displacement if the residual magnitude is at most the 99th
     percentile of unflagged delay magnitudes, using linear interpolation.
-    Keep other flagged delays as recorded and classify them as long delays.
+    Classify other flagged delays as "kept as recorded".
 
     Parameters
     ----------
@@ -129,7 +129,7 @@ def correct_date_errors(
         calendar_gap_days=calendar_gap.dt.days,
         classification=(
             date_corrected.loc[flagged]
-            .map({True: "suspected date error", False: "long delay"})
+            .map({True: "suspected date error", False: "kept as recorded"})
             .astype("str")
         ),
     )

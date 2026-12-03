@@ -100,8 +100,8 @@ def _departures_for_delays(
             -1,
             "suspected date error",
         ),
-        ("2025-01-20 08:10", "2025-01-20 20:17", 727, -713, 0, "long delay"),
-        ("2025-01-20 08:10", "2025-01-21 05:16", 1266, -174, 1, "long delay"),
+        ("2025-01-20 08:10", "2025-01-20 20:17", 727, -713, 0, "kept as recorded"),
+        ("2025-01-20 08:10", "2025-01-21 05:16", 1266, -174, 1, "kept as recorded"),
         ("2025-01-31 13:00", "2025-03-03 12:55", 44635, -5, 31, "suspected date error"),
     ],
     ids=["early", "same-day-long-delay", "overnight-long-delay", "month-offset"],
@@ -222,4 +222,4 @@ def test_one_and_a_half_day_ties_round_to_two(flight: dict[str, str]) -> None:
     _, audit, _ = correct_date_errors(departures)
 
     assert audit["days_off"].tolist() == [2, -2]
-    assert audit["classification"].tolist() == ["long delay", "long delay"]
+    assert audit["classification"].tolist() == ["kept as recorded", "kept as recorded"]
