@@ -18,7 +18,7 @@ MUTED = "#6b6b6b"
 AXIS = "#8f8b83"
 RULE = "#dcd8cf"
 ACCENT = "#0f766e"
-LATE = "#b45309"  # Amber-brown used for men's names in DataVerso 002.
+LATE = "#b45309"  # Departures more than 15 minutes late.
 
 SOCIAL_SIZE = (7.2, 9.0)
 SOCIAL_DPI = 200
@@ -35,7 +35,6 @@ TITLE_SIZE, TITLE_SPACING = 20.0, 1.15
 SUBTITLE_SIZE, SUBTITLE_SPACING = 11.0, 1.4
 NOTE_SIZE, NOTE_SPACING = 7.5, 1.45
 TICK_SIZE = 9.0
-LABEL_SIZE = 9.5
 
 # Framing measurements in points, independent of export DPI.
 MARGIN = 26.0
