@@ -57,6 +57,7 @@
     "share_late_by_hour.parquet": 24,
     "delay_quantiles_by_bin.parquet": 72,
     "adjusted_share_by_hour.parquet": 24,
+    "adjustment_coefficients.parquet": 194,
     "robustness_share_by_hour.parquet": 144,
     "share_late_by_month_hour.parquet": 288
   }

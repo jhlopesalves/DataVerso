@@ -112,34 +112,38 @@ def delay_quantiles_by_bin(
 ) -> pd.DataFrame:
     """Estimate median and p90 delays, with a day-bootstrap interval for p90.
 
-    The bootstrap uses day-by-delay histograms to recover both order
-    statistics of the linear quantile for every replicate without expanding
-    sampled flights. This preserves the same quantile as explicit resampling.
+    For the median and p90, use the smallest observed delay at which the
+    empirical CDF reaches the requested probability (NumPy's inverted CDF).
+    Bootstrap replicates use the same definition, weighting each delay by its
+    count across the sampled days.
     """
     estimates = []
     for bin_start, sample in flights.groupby("bin_start"):
         delays = sample["delay_minutes"].to_numpy(dtype=np.float64)
-        median, p90 = np.quantile(delays, [0.5, UPPER_DELAY_QUANTILE])
-        values, delay_codes = np.unique(delays, return_inverse=True)
-        day_codes = sample["day_code"].to_numpy(dtype=np.intp)
-        counts = np.bincount(
-            day_codes * len(values) + delay_codes,
-            minlength=weights.shape[1] * len(values),
-        ).reshape(weights.shape[1], len(values))
-        cumulative = np.cumsum(weights @ counts.astype(np.float64), axis=1)
-        cumulative = cumulative[cumulative[:, -1] > 0]
-        rank = UPPER_DELAY_QUANTILE * (cumulative[:, -1] - 1)
-        left = np.floor(rank)
-        right = np.ceil(rank)
-        # Count how many cumulative counts precede each zero-based rank.
-        left_value = values[np.count_nonzero(cumulative <= left[:, None], axis=1)]
-        right_value = values[np.count_nonzero(cumulative <= right[:, None], axis=1)]
-        boot_p90 = left_value + (rank - left) * (right_value - left_value)
-        lower, upper = (
-            np.quantile(boot_p90, [TAIL, 1 - TAIL])
-            if len(boot_p90)
-            else (np.nan, np.nan)
+        median, p90 = np.quantile(
+            delays, [0.5, UPPER_DELAY_QUANTILE], method="inverted_cdf"
         )
+        daily_counts = (
+            sample.groupby(["day_code", "delay_minutes"])
+            .size()
+            .unstack(fill_value=0)
+            .reindex(range(weights.shape[1]), fill_value=0)
+        )
+        replicate_counts = weights @ daily_counts.to_numpy(dtype=np.float64)
+        # A sampled set of days may contain no flights in a sparse bin.
+        replicate_counts = replicate_counts[replicate_counts.any(axis=1)]
+        if len(replicate_counts):
+            values = daily_counts.columns.to_numpy(dtype=np.float64)
+            boot_p90 = np.quantile(
+                np.broadcast_to(values, replicate_counts.shape),
+                UPPER_DELAY_QUANTILE,
+                axis=1,
+                weights=replicate_counts,
+                method="inverted_cdf",
+            )
+            lower, upper = np.quantile(boot_p90, [TAIL, 1 - TAIL])
+        else:
+            lower, upper = np.nan, np.nan
         estimates.append((bin_start, len(sample), median, p90, lower, upper))
 
     quantiles = (
@@ -234,7 +238,9 @@ def analyse_departures(
     weights = day_bootstrap_weights(len(days), bootstrap_rng)
     hourly = share_late_by_hour(flights, weights)
     quantiles = delay_quantiles_by_bin(flights, weights)
-    adjusted, model = fit_adjusted_shares(flights, model_rng, CONFIDENCE_LEVEL)
+    adjusted, coefficients, model = fit_adjusted_shares(
+        flights, model_rng, CONFIDENCE_LEVEL
+    )
     raw_columns = {
         "share_late": "raw_share_late",
         "bootstrap_lower": "raw_bootstrap_lower",
@@ -260,6 +266,7 @@ def analyse_departures(
         "share_late_by_hour": hourly,
         "delay_quantiles_by_bin": quantiles,
         "adjusted_share_by_hour": adjusted,
+        "adjustment_coefficients": coefficients,
         "robustness_share_by_hour": robustness,
         "share_late_by_month_hour": month_hour.reset_index(),
     }

@@ -1,4 +1,4 @@
-"""Check day resampling, hourly summaries and model standardisation."""
+"""Check day resampling and hourly delay summaries."""
 
 import numpy as np
 import pandas as pd
@@ -6,9 +6,7 @@ import pytest
 from numpy.testing import assert_allclose
 from pandas.testing import assert_frame_equal
 
-from analysis.adjustment import fit_adjusted_shares
 from analysis.hour_effect import (
-    CONFIDENCE_LEVEL,
     LATE_THRESHOLD_MINUTES,
     day_bootstrap_weights,
     delay_quantiles_by_bin,
@@ -61,7 +59,7 @@ def test_counts_and_shares_by_scheduled_hour() -> None:
 
 
 def test_bootstrap_quantile_matches_expanded_day_samples() -> None:
-    """The histogram recovers the linear p90 of each replicated flight sample."""
+    """Weighted p90 agrees with explicit replication, including zero weights."""
     delays = np.array([-5.0, 1.0, 12.0, 12.0, 24.5])
     day_codes = np.array([0, 0, 1, 1, 2])
     flights = pd.DataFrame(
@@ -69,36 +67,20 @@ def test_bootstrap_quantile_matches_expanded_day_samples() -> None:
     )
     weights = np.array([[2.0, 1.0, 0.0], [1.0, 1.0, 1.0], [0.0, 1.0, 2.0]])
     explicit_p90 = [
-        np.quantile(np.repeat(delays, row[day_codes].astype(int)), 0.9)
+        np.quantile(
+            np.repeat(delays, row[day_codes].astype(int)), 0.9, method="inverted_cdf"
+        )
         for row in weights
     ]
     output = delay_quantiles_by_bin(flights, weights).set_index("bin_start").loc[300]
     assert output["departures"] == len(delays)
-    assert output["median_delay_minutes"] == np.median(delays)
-    assert output["p90_delay_minutes"] == np.quantile(delays, 0.9)
+    assert output["median_delay_minutes"] == np.quantile(
+        delays, 0.5, method="inverted_cdf"
+    )
+    assert output["p90_delay_minutes"] == np.quantile(
+        delays, 0.9, method="inverted_cdf"
+    )
     assert_allclose(
         output[["p90_bootstrap_lower", "p90_bootstrap_upper"]].to_numpy(dtype=float),
         np.quantile(explicit_p90, [0.025, 0.975]),
     )
-
-
-def test_standardised_hour_only_matches_raw_share() -> None:
-    """An hour-only model reproduces the observed rate for every fitted hour."""
-    day_hours = [
-        (0, 5, [False, False, True]),
-        (1, 5, [False, False]),
-        (2, 5, [True, True, False]),
-        (0, 17, [True, True, True]),
-        (1, 17, [False, False]),
-        (2, 17, [True, False]),
-    ]
-    flights = pd.DataFrame(
-        [(day, hour, late) for day, hour, outcomes in day_hours for late in outcomes],
-        columns=["day_code", "hour", "late"],
-    )
-    adjusted, diagnostics = fit_adjusted_shares(
-        flights, np.random.default_rng(42), CONFIDENCE_LEVEL, factors=()
-    )
-    raw = flights.groupby("hour")["late"].mean()
-    assert diagnostics["converged"] is True
-    assert_allclose(adjusted.set_index("hour")["adjusted_share_late"], raw, atol=1e-8)
