@@ -1,0 +1,152 @@
+"""Verify the build's persisted data, metadata and staging behaviour."""
+
+import json
+from collections.abc import Callable
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+import build
+from pipeline.provenance import RetrievalRecord
+from pipeline.storage import BuildManifest, write_outputs
+
+type WriteVra = Callable[[str, list[dict[str, str]]], Path]
+
+
+def test_build_uses_only_manifest_files_and_preserves_output_contracts(
+    tmp_path: Path,
+    write_vra: WriteVra,
+    flight: dict[str, str],
+    retrieval_record: Callable[[Path], RetrievalRecord],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Rebuild from recorded files and check their order, schemas and counts."""
+    january = write_vra("VRA_20251.csv", [flight])
+    february = write_vra(
+        "VRA_20252.csv",
+        [
+            {
+                **flight,
+                "flight_number": "0043",
+                "actual_departure": "2025-02-01 13:05:00",
+            },
+            {
+                **flight,
+                "flight_number": "0044",
+                "actual_departure": "2025-02-01 13:20:00",
+            },
+        ],
+    )
+    retrieval = {path.name: retrieval_record(path) for path in [february, january]}
+    (tmp_path / "retrieval.json").write_text(json.dumps(retrieval), encoding="utf-8")
+    (tmp_path / "unrecorded.csv").write_text("bad header", encoding="utf-8")
+    processed = tmp_path / "processed"
+    monkeypatch.setattr(build, "RAW_DIR", tmp_path)
+    monkeypatch.setattr(build, "PROCESSED_DIR", processed)
+
+    build.main()
+
+    departures = pd.read_parquet(processed / "departures.parquet")
+    assert departures.dtypes.astype(str).to_dict() == {
+        "airline": "str",
+        "flight_number": "str",
+        "origin": "str",
+        "destination": "str",
+        "scheduled_departure": "datetime64[us]",
+        "actual_departure": "datetime64[us]",
+        "scheduled_arrival": "datetime64[us]",
+        "actual_arrival": "datetime64[us]",
+        "delay_minutes": "float64",
+        "date_corrected": "bool",
+        "source_file": "str",
+    }
+    assert departures.columns.tolist() == [
+        "airline",
+        "flight_number",
+        "origin",
+        "destination",
+        "scheduled_departure",
+        "actual_departure",
+        "scheduled_arrival",
+        "actual_arrival",
+        "delay_minutes",
+        "date_corrected",
+        "source_file",
+    ]
+    assert departures["flight_number"].tolist() == ["0042", "0043"]
+    assert departures["source_file"].tolist() == [january.name, february.name]
+    assert departures["delay_minutes"].tolist() == [5.0, 5.0]
+    assert departures["date_corrected"].tolist() == [False, True]
+    assert departures.loc[1, "actual_departure"] == pd.Timestamp("2025-02-01 13:05:00")
+
+    errors = pd.read_parquet(processed / "date_errors.parquet")
+    assert errors.columns.tolist() == [
+        "airline",
+        "flight_number",
+        "origin",
+        "destination",
+        "scheduled_departure",
+        "actual_departure",
+        "scheduled_arrival",
+        "actual_arrival",
+        "source_file",
+        "recorded_delay_minutes",
+        "days_off",
+        "corrected_delay_minutes",
+        "kept",
+    ]
+    assert errors["flight_number"].tolist() == ["0043", "0044"]
+    assert errors["kept"].tolist() == [True, False]
+    manifest_path = processed / "manifest.json"
+    manifest = manifest_path.read_text(encoding="utf-8")
+    assert json.loads(manifest) == {
+        "source_files": retrieval,
+        "population_steps": {
+            "all rows": 3,
+            "domestic passenger line (N)": 3,
+            "regular flight (DI 0)": 3,
+            "realised": 3,
+            "scheduled departure known": 3,
+        },
+        "date_errors": {
+            "ordinary_range_minutes": [5.0, 5.0],
+            "corrected": 1,
+            "dropped": 1,
+        },
+        "departures": len(departures),
+    }
+
+    build.main()
+    assert manifest_path.read_text(encoding="utf-8") == manifest
+
+
+def test_staging_failure_preserves_existing_outputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Keep the previous output set if the second Parquet write fails."""
+    manifest = BuildManifest(
+        source_files={},
+        population_steps={"all rows": 1},
+        departures=1,
+        date_errors={
+            "ordinary_range_minutes": [0.0, 0.0],
+            "corrected": 0,
+            "dropped": 0,
+        },
+    )
+    frame = pd.DataFrame({"flight_number": ["0042"]})
+    write_outputs(tmp_path, frame, frame.iloc[:0], manifest)
+    previous = {path.name: path.read_bytes() for path in tmp_path.iterdir()}
+    write_parquet = pd.DataFrame.to_parquet
+
+    def fail_second_write(frame: pd.DataFrame, path: Path, *, index: bool) -> None:
+        if path.name == "date_errors.parquet":
+            raise OSError("simulated write error")
+        write_parquet(frame, path, index=index)
+
+    monkeypatch.setattr(pd.DataFrame, "to_parquet", fail_second_write)
+    with pytest.raises(OSError, match="simulated write error"):
+        write_outputs(tmp_path, frame, frame, manifest)
+
+    assert {path.name: path.read_bytes() for path in tmp_path.iterdir()} == previous

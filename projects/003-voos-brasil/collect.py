@@ -1,16 +1,29 @@
 """Download ANAC's Voo Regular Ativo (VRA) monthly CSV files."""
 
 import argparse
+import csv
 import hashlib
 import json
 from datetime import UTC, datetime
+from http import HTTPStatus
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from time import sleep
 from urllib.parse import quote, unquote, urljoin
 
 import requests
 from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
+from requests.exceptions import ChunkedEncodingError, ContentDecodingError
 from urllib3.util import Retry
+
+from pipeline.provenance import (
+    Retrieval,
+    RetrievalRecord,
+    read_retrieval,
+    verify_source_hashes,
+)
+from pipeline.schema import COLUMNS
 
 # The only address not read from a listing: the root of ANAC's VRA tree.
 # quote() percent-encodes spaces, accents and parentheses; "/" is left as is.
@@ -24,6 +37,7 @@ RETRIEVAL_PATH = RAW_DIR / "retrieval.json"
 # Identify the project to ANAC's server, as 002 did with IBGE.
 USER_AGENT = "DataVerso/003 (+https://github.com/jhlopesalves/DataVerso)"
 TIMEOUT_SECONDS = 30
+BODY_ATTEMPTS = 3
 
 
 def list_entries(session: requests.Session, url: str) -> list[str]:
@@ -56,6 +70,79 @@ def list_entries(session: requests.Session, url: str) -> list[str]:
     ]
 
 
+def fetch_csv(session: requests.Session, url: str) -> tuple[bytes, RetrievalRecord]:
+    """Fetch one complete response and record its provenance.
+
+    The adapter retries requests up to the response headers. Interrupted body
+    reads need a fresh request because they occur outside the adapter.
+    """
+    for attempt in range(BODY_ATTEMPTS):
+        with session.get(url, timeout=TIMEOUT_SECONDS, stream=True) as response:
+            response.raise_for_status()
+            if response.status_code == HTTPStatus.PARTIAL_CONTENT:
+                raise ValueError(f"Unexpected partial response: {url}")
+            try:
+                content = response.content
+            except ChunkedEncodingError, ContentDecodingError, requests.ConnectionError:
+                if attempt == BODY_ATTEMPTS - 1:
+                    raise
+            else:
+                break
+        sleep(2**attempt)
+
+    metadata_end = content.find(b"\n") + 1
+    header_end = content.find(b"\n", metadata_end)
+    metadata_line = content[:metadata_end].decode("utf-8-sig").strip()
+    if not metadata_line.startswith("Atualizado em:"):
+        raise ValueError(f"Missing ANAC metadata line: {url}")
+    if header_end == -1:
+        header_end = len(content)
+    header = content[metadata_end:header_end].decode("utf-8").rstrip("\r")
+    if next(csv.reader([header], delimiter=";")) != list(COLUMNS):
+        raise ValueError(f"Unexpected VRA header: {url}")
+
+    return content, RetrievalRecord(
+        url=response.url,
+        bytes=len(content),
+        last_modified=response.headers["Last-Modified"],
+        etag=response.headers["ETag"],
+        retrieved_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        generated_on=metadata_line.removeprefix("Atualizado em:").strip(),
+        sha256_from_header=hashlib.sha256(
+            memoryview(content)[metadata_end:]
+        ).hexdigest(),
+    )
+
+
+def collect_file(
+    session: requests.Session, url: str, raw_path: Path, retrieval: Retrieval
+) -> None:
+    """Validate an existing file or publish a newly retrieved file and its record."""
+    file_name = raw_path.name
+    if raw_path.exists():
+        if file_name not in retrieval:
+            raise ValueError(f"Existing VRA file has no retrieval record: {raw_path}")
+        verify_source_hashes(raw_path.parent, {file_name: retrieval[file_name]})
+        print(f"{file_name:<16} already saved, skipped")
+        return
+
+    content, metadata = fetch_csv(session, url)
+    updated = {**retrieval, file_name: metadata}
+    retrieval_path = raw_path.with_name(RETRIEVAL_PATH.name)
+    with TemporaryDirectory(dir=raw_path.parent, prefix=".download-") as staging:
+        staged = Path(staging)
+        (staged / file_name).write_bytes(content)
+        (staged / retrieval_path.name).write_text(
+            json.dumps(updated, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        # A manifest entry without its raw file can be repaired by the next run.
+        (staged / retrieval_path.name).replace(retrieval_path)
+        (staged / file_name).replace(raw_path)
+
+    retrieval[file_name] = metadata
+    print(f"{file_name:<16} {len(content):>12,} bytes")
+
+
 def main() -> None:
     """Download the monthly CSV files of the years given on the command line."""
     parser = argparse.ArgumentParser(description="Download ANAC's VRA monthly CSVs.")
@@ -77,11 +164,7 @@ def main() -> None:
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     # Keep the records of earlier runs, so files skipped below keep theirs.
-    retrieval: dict[str, dict[str, str | int]] = (
-        json.loads(RETRIEVAL_PATH.read_text(encoding="utf-8"))
-        if RETRIEVAL_PATH.exists()
-        else {}
-    )
+    retrieval = read_retrieval(RETRIEVAL_PATH) if RETRIEVAL_PATH.exists() else {}
 
     for year in years:
         year_url = urljoin(VRA_ROOT, year_hrefs[year])
@@ -100,48 +183,7 @@ def main() -> None:
 
             # Save under the server's file name, decoded for the local disk.
             raw_path = RAW_DIR / unquote(csv_href)
-            # Only complete files ever get their final name, so existing means done.
-            if raw_path.exists():
-                print(f"{raw_path.name:<16} already saved, skipped")
-                continue
-
-            response = session.get(
-                urljoin(month_url, csv_href), timeout=TIMEOUT_SECONDS
-            )
-            response.raise_for_status()
-            content = response.content
-
-            # Line 1 is "Atualizado em: <date>"; the header and records follow it.
-            first_line, from_header = content.split(b"\n", maxsplit=1)
-            retrieval[raw_path.name] = {
-                "url": response.url,
-                "bytes": len(content),
-                "last_modified": response.headers["Last-Modified"],
-                "etag": response.headers["ETag"],
-                "retrieved_at": datetime.now(UTC).isoformat(timespec="seconds"),
-                # utf-8-sig drops the BOM; strip() drops the trailing \r of CRLF.
-                "generated_on": first_line.decode("utf-8-sig")
-                .removeprefix("Atualizado em:")
-                .strip(),
-                # Unchanged when ANAC regenerates the file without changing a record.
-                "sha256_from_header": hashlib.sha256(from_header).hexdigest(),
-            }
-
-            # Record first, file second: a record without its file is repaired by
-            # the next run, a file without its record would never be.
-            partial_record = RETRIEVAL_PATH.with_name(f"{RETRIEVAL_PATH.name}.part")
-            partial_record.write_text(
-                json.dumps(retrieval, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-            )
-            partial_record.replace(RETRIEVAL_PATH)
-
-            # Write to a temporary sibling, then rename it in one step: an interrupted
-            # run leaves at most a .part file, never a truncated file under the final
-            # name.
-            partial_path = raw_path.with_name(f"{raw_path.name}.part")
-            partial_path.write_bytes(content)
-            partial_path.replace(raw_path)
-            print(f"{raw_path.name:<16} {len(content):>12,} bytes")
+            collect_file(session, urljoin(month_url, csv_href), raw_path, retrieval)
 
 
 if __name__ == "__main__":
