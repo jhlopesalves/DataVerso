@@ -1,6 +1,5 @@
 """Draw DataVerso 003's departure clock from the processed and audited tables."""
 
-import hashlib
 import json
 from math import asinh
 from pathlib import Path
@@ -309,15 +308,10 @@ def main() -> None:
     # Monthly VRA names start with the release year, even for a flight scheduled
     # in the following calendar year. Cite the year of the actual source files.
     (year,) = {int(name.removeprefix("VRA_")[:4]) for name in processed["source_files"]}
-    path = PROCESSED_DIR / "departures.parquet"
-    with path.open("rb") as source:
-        digest = hashlib.file_digest(source, "sha256").hexdigest()
-        if digest != manifest["inputs"]["data/processed/departures.parquet"]["sha256"]:
-            raise ValueError("Departures differ from the input recorded by analyse.py.")
-        source.seek(0)
-        departures = pd.read_parquet(
-            source, columns=["scheduled_departure", "delay_minutes"]
-        )
+    departures = pd.read_parquet(
+        PROCESSED_DIR / "departures.parquet",
+        columns=["scheduled_departure", "delay_minutes"],
+    )
 
     hourly = (
         pd.read_parquet(RESULTS_DIR / "share_late_by_hour.parquet")

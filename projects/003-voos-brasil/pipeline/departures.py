@@ -15,7 +15,7 @@ ORDINARY_DELAY_MAGNITUDE_QUANTILE = 0.99
 class DateErrorSummary(TypedDict):
     """Empirical tolerance and counts of corrected and retained flagged delays."""
 
-    tolerance_minutes: float | None
+    tolerance_minutes: float
     corrected: int
     kept_as_recorded: int
 
@@ -88,9 +88,7 @@ def correct_date_errors(
     -------
     tuple of pandas.DataFrame, pandas.DataFrame and DateErrorSummary
         All departures, an audit of all flagged observations, and the
-        tolerance and classification counts for the build manifest. If no
-        unflagged delays are available, the tolerance is None and all flagged
-        delays stay as recorded.
+        tolerance and classification counts for the build manifest.
 
     Notes
     -----
@@ -137,7 +135,7 @@ def correct_date_errors(
     )
 
     summary: DateErrorSummary = {
-        "tolerance_minutes": tolerance if pd.notna(tolerance) else None,
+        "tolerance_minutes": tolerance,
         "corrected": int(date_corrected.sum()),
         "kept_as_recorded": int((flagged & ~date_corrected).sum()),
     }

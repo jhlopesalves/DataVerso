@@ -1,8 +1,5 @@
 """Tabulate departure delays and quantify uncertainty by scheduled time of day."""
 
-from importlib.metadata import version
-from platform import python_version
-
 import airportsdata
 import numpy as np
 import pandas as pd
@@ -297,20 +294,6 @@ def analyse_departures(
         "origin_local_time": {
             "excluded_airports": unknown_origins,
             "excluded_departures": sum(unknown_origins.values()),
-        },
-        "versions": {
-            "python": python_version(),
-            **{
-                name: version(name)
-                for name in (
-                    "airportsdata",
-                    "numpy",
-                    "pandas",
-                    "pyarrow",
-                    "scipy",
-                    "statsmodels",
-                )
-            },
         },
     }
     return tables, metadata

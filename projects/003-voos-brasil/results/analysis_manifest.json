@@ -1,14 +1,4 @@
 {
-  "inputs": {
-    "data/processed/departures.parquet": {
-      "sha256": "a03a0e79d5b2f012872b0cb683a6071d5c084497b95ee7e93c60685c259a5767",
-      "rows": 769824
-    },
-    "data/processed/date_errors.parquet": {
-      "sha256": "1158f98b29c567101b9b2197b3fd984b4546a39b8559e75cf0fda3b7032b231c",
-      "rows": 463
-    }
-  },
   "constants": {
     "late_threshold_minutes": 15,
     "bin_width_minutes": 20,
@@ -62,15 +52,6 @@
       "SBUY": 6
     },
     "excluded_departures": 3044
-  },
-  "versions": {
-    "python": "3.14.7",
-    "airportsdata": "20261126",
-    "numpy": "2.5.5",
-    "pandas": "3.1.1",
-    "pyarrow": "26.0.1",
-    "scipy": "1.18.1",
-    "statsmodels": "0.15.0"
   },
   "output_rows": {
     "share_late_by_hour.parquet": 24,

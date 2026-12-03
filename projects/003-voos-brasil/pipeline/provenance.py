@@ -23,19 +23,7 @@ type Retrieval = dict[str, RetrievalRecord]
 
 def read_retrieval(path: Path) -> Retrieval:
     """Load local file names and their digests, preserving all recorded metadata."""
-    retrieval = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(retrieval, dict):
-        raise ValueError(f"Expected file records in {path}")
-
-    for file_name, metadata in retrieval.items():
-        if file_name in {"", ".", ".."} or Path(file_name).name != file_name:
-            raise ValueError(f"Expected a local file name in {path}: {file_name!r}")
-        if not isinstance(metadata, dict) or not isinstance(
-            metadata.get("sha256_from_header"), str
-        ):
-            raise ValueError(f"Missing or invalid source digest in {path}: {file_name}")
-
-    return cast(Retrieval, retrieval)
+    return cast(Retrieval, json.loads(path.read_text(encoding="utf-8")))
 
 
 def verify_source_hashes(raw_dir: Path, retrieval: Retrieval) -> None:

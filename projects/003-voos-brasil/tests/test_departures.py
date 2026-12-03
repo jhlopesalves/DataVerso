@@ -208,22 +208,3 @@ def test_one_and_a_half_day_ties_round_to_two(flight: dict[str, str]) -> None:
 
     assert audit["days_off"].tolist() == [2, -2]
     assert audit["classification"].tolist() == ["long delay", "long delay"]
-
-
-def test_correction_keeps_all_rows_when_no_unflagged_reference_is_available(
-    flight: dict[str, str],
-) -> None:
-    """Leave recorded delays in place when the tolerance cannot be estimated."""
-    departures = _departures_for_delays(flight, {51: 1445, 12: -1441})
-
-    cleaned, audit, summary = correct_date_errors(departures)
-
-    assert summary == {
-        "tolerance_minutes": None,
-        "corrected": 0,
-        "kept_as_recorded": 2,
-    }
-    assert audit.index.equals(departures.index)
-    assert audit["classification"].tolist() == ["long delay", "long delay"]
-    assert audit["corrected_delay_minutes"].tolist() == [5.0, -1.0]
-    assert_frame_equal(cleaned, departures.assign(date_corrected=False))

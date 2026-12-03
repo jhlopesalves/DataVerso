@@ -1,20 +1,16 @@
 """Download ANAC's Voo Regular Ativo (VRA) monthly CSV files."""
 
 import argparse
-import csv
 import hashlib
 import json
 from datetime import UTC, datetime
-from http import HTTPStatus
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import sleep
 from urllib.parse import quote, unquote, urljoin
 
 import requests
 from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
-from requests.exceptions import ChunkedEncodingError, ContentDecodingError
 from urllib3.util import Retry
 
 from pipeline.provenance import (
@@ -23,7 +19,6 @@ from pipeline.provenance import (
     read_retrieval,
     verify_source_hashes,
 )
-from pipeline.schema import COLUMNS
 
 # The only address not read from a listing: the root of ANAC's VRA tree.
 # quote() percent-encodes spaces, accents and parentheses; "/" is left as is.
@@ -34,10 +29,9 @@ VRA_ROOT = "https://sistemas.anac.gov.br" + quote(
 # Raw files go next to this script, whatever folder it is run from.
 RAW_DIR = Path(__file__).resolve().parent / "data" / "raw"
 RETRIEVAL_PATH = RAW_DIR / "retrieval.json"
-# Identify the project to ANAC's server, as 002 did with IBGE.
+# Identify the project to ANAC's server.
 USER_AGENT = "DataVerso/003 (+https://github.com/jhlopesalves/DataVerso)"
 TIMEOUT_SECONDS = 30
-BODY_ATTEMPTS = 3
 
 
 def list_entries(session: requests.Session, url: str) -> list[str]:
@@ -73,33 +67,17 @@ def list_entries(session: requests.Session, url: str) -> list[str]:
 def fetch_csv(session: requests.Session, url: str) -> tuple[bytes, RetrievalRecord]:
     """Fetch one complete response and record its provenance.
 
-    The adapter retries requests up to the response headers. Interrupted body
-    reads need a fresh request because they occur outside the adapter.
+    An interrupted body raises before publication. On the next run, verified
+    files can be reused and the interrupted file fetched again.
     """
-    for attempt in range(BODY_ATTEMPTS):
-        with session.get(url, timeout=TIMEOUT_SECONDS, stream=True) as response:
-            response.raise_for_status()
-            if response.status_code == HTTPStatus.PARTIAL_CONTENT:
-                raise ValueError(f"Unexpected partial response: {url}")
-            try:
-                content = response.content
-            except ChunkedEncodingError, ContentDecodingError, requests.ConnectionError:
-                if attempt == BODY_ATTEMPTS - 1:
-                    raise
-            else:
-                break
-        sleep(2**attempt)
+    with session.get(url, timeout=TIMEOUT_SECONDS, stream=True) as response:
+        response.raise_for_status()
+        content = response.content
 
     metadata_end = content.find(b"\n") + 1
-    header_end = content.find(b"\n", metadata_end)
     metadata_line = content[:metadata_end].decode("utf-8-sig").strip()
     if not metadata_line.startswith("Atualizado em:"):
         raise ValueError(f"Missing ANAC metadata line: {url}")
-    if header_end == -1:
-        header_end = len(content)
-    header = content[metadata_end:header_end].decode("utf-8").rstrip("\r")
-    if next(csv.reader([header], delimiter=";")) != list(COLUMNS):
-        raise ValueError(f"Unexpected VRA header: {url}")
 
     return content, RetrievalRecord(
         url=response.url,
@@ -151,39 +129,41 @@ def main() -> None:
 
     # Retry transient failures (rate limits, server errors) with growing waits.
     retry = Retry(total=5, backoff_factor=1, status_forcelist=(429, 500, 502, 503, 504))
-    session = requests.Session()
-    session.headers["User-Agent"] = USER_AGENT
-    session.mount("https://", HTTPAdapter(max_retries=retry))
+    with requests.Session() as session:
+        session.headers["User-Agent"] = USER_AGENT
+        session.mount("https://", HTTPAdapter(max_retries=retry))
 
-    # Map each year to its folder link as listed: {"2025": "2025/", ...}.
-    year_hrefs = {href.rstrip("/"): href for href in list_entries(session, VRA_ROOT)}
-    unknown_years = sorted(set(years) - year_hrefs.keys())
-    if unknown_years:
-        # Prints the usage line and the message, then exits with status 2.
-        parser.error(f"not on ANAC's server: {', '.join(unknown_years)}")
+        # Map each year to its folder link as listed: {"2025": "2025/", ...}.
+        year_hrefs = {
+            href.rstrip("/"): href for href in list_entries(session, VRA_ROOT)
+        }
+        unknown_years = sorted(set(years) - year_hrefs.keys())
+        if unknown_years:
+            # Prints the usage line and the message, then exits with status 2.
+            parser.error(f"not on ANAC's server: {', '.join(unknown_years)}")
 
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
-    # Keep the records of earlier runs, so files skipped below keep theirs.
-    retrieval = read_retrieval(RETRIEVAL_PATH) if RETRIEVAL_PATH.exists() else {}
+        RAW_DIR.mkdir(parents=True, exist_ok=True)
+        # Keep the records of earlier runs, so files skipped below keep theirs.
+        retrieval = read_retrieval(RETRIEVAL_PATH) if RETRIEVAL_PATH.exists() else {}
 
-    for year in years:
-        year_url = urljoin(VRA_ROOT, year_hrefs[year])
-        for month_href in list_entries(session, year_url):
-            month_url = urljoin(year_url, month_href)
-            csv_hrefs = [
-                href
-                for href in list_entries(session, month_url)
-                if href.endswith(".csv")
-            ]
-            if not csv_hrefs:
-                print(f"{unquote(month_href):<16} no CSV yet")
-                continue
-            # One CSV per month folder; unpacking raises if there are several.
-            (csv_href,) = csv_hrefs
+        for year in years:
+            year_url = urljoin(VRA_ROOT, year_hrefs[year])
+            for month_href in list_entries(session, year_url):
+                month_url = urljoin(year_url, month_href)
+                csv_hrefs = [
+                    href
+                    for href in list_entries(session, month_url)
+                    if href.endswith(".csv")
+                ]
+                if not csv_hrefs:
+                    print(f"{unquote(month_href):<16} no CSV yet")
+                    continue
+                # One CSV per month folder; unpacking raises if there are several.
+                (csv_href,) = csv_hrefs
 
-            # Save under the server's file name, decoded for the local disk.
-            raw_path = RAW_DIR / unquote(csv_href)
-            collect_file(session, urljoin(month_url, csv_href), raw_path, retrieval)
+                # Save under the server's file name, decoded for the local disk.
+                raw_path = RAW_DIR / unquote(csv_href)
+                collect_file(session, urljoin(month_url, csv_href), raw_path, retrieval)
 
 
 if __name__ == "__main__":

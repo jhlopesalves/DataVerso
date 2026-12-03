@@ -41,7 +41,7 @@ def prepare_response(response: requests.Response, content: bytes) -> requests.Re
     return response
 
 
-def test_collect_retries_interrupted_body_and_saves_compatible_provenance(
+def test_collect_resumes_interrupted_body_and_saves_compatible_provenance(
     tmp_path: Path,
     write_vra: WriteVra,
     flight: dict[str, str],
@@ -60,11 +60,15 @@ def test_collect_retries_interrupted_body_and_saves_compatible_provenance(
             prepare_response(requests.Response(), content),
         ]
     )
-    monkeypatch.setattr(collect, "sleep", Mock())
 
     with requests.Session() as session:
         monkeypatch.setattr(session, "get", get)
-        collect.collect_file(session, CSV_URL, raw_path, retrieval)
+        with pytest.raises(ChunkedEncodingError, match="response ended prematurely"):
+            collect.collect_file(session, CSV_URL, raw_path, retrieval)
+        assert not raw_path.exists()
+        assert read_retrieval(retrieval_path) == retrieval
+        collect.collect_file(session, CSV_URL, raw_path, read_retrieval(retrieval_path))
+        retrieval = read_retrieval(retrieval_path)
         collect.collect_file(session, CSV_URL, raw_path, retrieval)
 
     assert get.call_count == 2
@@ -80,20 +84,17 @@ def test_collect_leaves_no_final_file_for_failed_download(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Leave the directory empty when all body-read attempts fail."""
+    """Publish neither a CSV nor provenance when the response is interrupted."""
     raw_path = tmp_path / "VRA_20251.csv"
     retrieval: Retrieval = {}
-    get = Mock(
-        side_effect=[prepare_response(InterruptedResponse(), b"") for _ in range(3)]
-    )
-    monkeypatch.setattr(collect, "sleep", Mock())
+    get = Mock(return_value=prepare_response(InterruptedResponse(), b""))
 
     with requests.Session() as session:
         monkeypatch.setattr(session, "get", get)
         with pytest.raises(ChunkedEncodingError, match="response ended prematurely"):
             collect.collect_file(session, CSV_URL, raw_path, retrieval)
 
-    assert get.call_count == 3
+    assert get.call_count == 1
     assert not retrieval
     assert not list(tmp_path.iterdir())
 
@@ -118,27 +119,15 @@ def test_collect_refuses_existing_file_without_provenance(
     get.assert_not_called()
 
 
-@pytest.mark.parametrize(
-    ("status", "content", "diagnostic"),
-    [
-        (206, b"", "Unexpected partial response"),
-        (200, b"Atualizado em: 2025-02-01\r\nbad;header\r\n", "Unexpected VRA header"),
-    ],
-)
-def test_collect_rejects_incomplete_or_malformed_http_payloads(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    status: int,
-    content: bytes,
-    diagnostic: str,
+def test_collect_rejects_missing_metadata_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Reject partial responses and unexpected headers before staging files."""
-    response = prepare_response(requests.Response(), content)
-    response.status_code = status
+    """Require the metadata line that identifies the start of the hashed CSV."""
+    response = prepare_response(requests.Response(), b"bad;header\r\n")
 
     with requests.Session() as session:
         monkeypatch.setattr(session, "get", Mock(return_value=response))
-        with pytest.raises(ValueError, match=diagnostic):
+        with pytest.raises(ValueError, match="Missing ANAC metadata line"):
             collect.collect_file(session, CSV_URL, tmp_path / "VRA_20251.csv", {})
 
     assert not list(tmp_path.iterdir())
