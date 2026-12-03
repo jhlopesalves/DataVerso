@@ -1,0 +1,82 @@
+{
+  "inputs": {
+    "data/processed/departures.parquet": {
+      "sha256": "a03a0e79d5b2f012872b0cb683a6071d5c084497b95ee7e93c60685c259a5767",
+      "rows": 769824
+    },
+    "data/processed/date_errors.parquet": {
+      "sha256": "1158f98b29c567101b9b2197b3fd984b4546a39b8559e75cf0fda3b7032b231c",
+      "rows": 463
+    }
+  },
+  "constants": {
+    "late_threshold_minutes": 15,
+    "bin_width_minutes": 20,
+    "bootstrap_replicates": 2000,
+    "confidence_level": 0.95,
+    "random_seed": 2025,
+    "parameter_draws": 1000,
+    "upper_delay_quantile": 0.9,
+    "robustness_thresholds_minutes": [
+      15,
+      30,
+      60
+    ],
+    "source_time_zone": "America/Sao_Paulo"
+  },
+  "calendar_days": 366,
+  "model": {
+    "departures": 769824,
+    "grouped_binomial_rows": 374196,
+    "parameters": 194,
+    "converged": true,
+    "iterations": 6,
+    "origin_levels_before_pooling": 155,
+    "origin_levels_in_model": 146,
+    "minimum_departures_for_unpooled_origin": 31,
+    "pooled_origins": {
+      "SBPG": 30,
+      "SBUY": 6,
+      "SIRI": 25,
+      "SN6L": 6,
+      "SNIG": 6,
+      "SNWS": 11,
+      "SSRS": 19,
+      "SWBE": 6,
+      "SWGN": 30,
+      "SWKQ": 28
+    }
+  },
+  "origin_local_time": {
+    "excluded_airports": {
+      "SBSI": 1744,
+      "SBPO": 341,
+      "SBSO": 322,
+      "SBRD": 282,
+      "SBJI": 164,
+      "SNBA": 94,
+      "SBDO": 49,
+      "SBPG": 30,
+      "SN6L": 6,
+      "SWBE": 6,
+      "SBUY": 6
+    },
+    "excluded_departures": 3044
+  },
+  "versions": {
+    "python": "3.14.7",
+    "airportsdata": "20261126",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0"
+  },
+  "output_rows": {
+    "share_late_by_hour.parquet": 24,
+    "delay_quantiles_by_bin.parquet": 72,
+    "adjusted_share_by_hour.parquet": 24,
+    "robustness_share_by_hour.parquet": 144,
+    "share_late_by_month_hour.parquet": 288
+  }
+}

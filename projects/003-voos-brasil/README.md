@@ -78,3 +78,44 @@ in-memory connection and prints tables and examples to standard output.
   size minus one to `excess_observations`. An exact group can occur both within
   a file and across files. The within-file table counts repetitions separately
   for each file.
+
+## Analysis
+
+Run the analysis from this project directory after building the two processed
+Parquet tables.
+
+```sh
+uv run --locked python analyse.py
+```
+
+The analysis uses all built departures. Scheduled times are in Brasília time
+unless a variant specifies origin local time. A flight is late if it departs
+strictly more than 15 minutes after schedule. Shares are proportions from 0
+to 1, and delay quantiles are in minutes.
+
+| File in `results/` | Contents |
+| --- | --- |
+| `share_late_by_hour.parquet` | Departure counts, late counts and shares for the 24 scheduled hours, with 95% day-bootstrap and Wilson intervals. |
+| `delay_quantiles_by_bin.parquet` | Departure counts, median and 90th-percentile delays, and a 95% day-bootstrap interval for the 90th percentile. `bin_start` is the number of minutes after midnight at the start of each 20-minute bin. |
+| `adjusted_share_by_hour.parquet` | Raw and standardised shares by hour with pointwise 95% intervals. |
+| `robustness_share_by_hour.parquet` | Hourly point estimates and counts for the 15-, 30- and 60-minute thresholds, alternative treatments of corrected dates and origin local time. |
+| `share_late_by_month_hour.parquet` | Departure counts, late counts and shares for each scheduled calendar month and hour. |
+| `analysis_manifest.json` | Input SHA-256 digests, constants, row counts, model and pooling details, airports excluded from the origin-local variant and package versions. |
+
+Flights scheduled on the same calendar day can share weather, congestion
+and disruptions. Each of the 2,000 bootstrap replicates draws whole scheduled
+dates with replacement, retaining every departure on each sampled date.
+Wilson intervals are included as an independence-based comparison.
+
+The binomial GLM uses categorical hour, origin, airline, month and weekday,
+with covariance clustered by scheduled date. If an origin has only one
+outcome, the model pools all origins up to the size of the largest such
+group to address separation. The standardised share for each hour averages
+the predictions for all departures with the hour set to that value.
+The adjusted intervals use 1,000 draws from the fitted coefficients' joint
+normal approximation with the clustered covariance.
+
+The recorded-delay variant restores the audit values from
+`date_errors.parquet` for corrected departures. The origin-local variant
+converts scheduled timestamps using the ICAO time zones from `airportsdata`
+and omits departures whose origin has no time zone in that lookup.
