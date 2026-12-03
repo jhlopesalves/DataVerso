@@ -10,6 +10,7 @@ from analysis.hour_effect import (
     LATE_THRESHOLD_MINUTES,
     day_bootstrap_weights,
     delay_quantiles_by_bin,
+    robustness_shares,
     share_late_by_hour,
 )
 
@@ -84,3 +85,29 @@ def test_bootstrap_quantile_matches_expanded_day_samples() -> None:
         output[["p90_bootstrap_lower", "p90_bootstrap_upper"]].to_numpy(dtype=float),
         np.quantile(explicit_p90, [0.025, 0.975]),
     )
+
+
+def test_local_time_bases_use_the_same_departures() -> None:
+    """Exclude unknown zones from both bases and move only the local hour."""
+    flights = pd.DataFrame(
+        {
+            "origin": ["SBBR", "SBEG", "XXXX"],
+            "scheduled_departure": pd.Timestamp("2025-01-01 05:00"),
+            "hour": 5,
+            "date_corrected": False,
+            "delay_minutes": [1.0, 25.0, 35.0],
+            "recorded_delay_minutes": [1.0, 25.0, 35.0],
+        }
+    )
+    table, unknown = robustness_shares(flights)
+    matched = table.loc[table["sample"].eq("known_time_zone")]
+    assert unknown == {"XXXX": 1}
+    assert matched.groupby("time_basis").size().to_dict() == {
+        "brasilia": 24,
+        "origin_local": 24,
+    }
+    assert matched.groupby("time_basis")["departures"].sum().to_dict() == {
+        "brasilia": 2,
+        "origin_local": 2,
+    }
+    assert matched.loc[matched["late_departures"].gt(0), "hour"].tolist() == [5, 4]

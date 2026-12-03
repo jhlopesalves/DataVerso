@@ -168,7 +168,11 @@ def delay_quantiles_by_bin(
 def robustness_shares(
     flights: pd.DataFrame,
 ) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Compare delay thresholds, date-error treatments and origin local time."""
+    """Compare thresholds, date-error treatments and matched time bases.
+
+    The two time bases share the departures with known origin time zones.
+    Other variants use the whole population before any date-error exclusion.
+    """
     corrected = flights["date_corrected"]
     airports = airportsdata.load("ICAO")
     zone_by_origin = {
@@ -183,10 +187,10 @@ def robustness_shares(
             scheduled.dt.tz_localize(SOURCE_TIME_ZONE).dt.tz_convert(zone).dt.hour
         )
     local_hour = pd.concat(local_hours) if local_hours else pd.Series(dtype=int)
-    local = flights.loc[local_hour.index].assign(hour=local_hour)
+    known_time_zone = flights.loc[local_hour.index]
 
     variants = [
-        (flights, threshold, "as_built", "brasilia")
+        (flights, threshold, "as_built", "brasilia", "all")
         for threshold in ROBUSTNESS_THRESHOLDS
     ]
     variants += [
@@ -195,17 +199,32 @@ def robustness_shares(
             LATE_THRESHOLD_MINUTES,
             "exclude_corrected",
             "brasilia",
+            "all",
         ),
         (
             flights.assign(delay_minutes=flights["recorded_delay_minutes"]),
             LATE_THRESHOLD_MINUTES,
             "recorded_delay",
             "brasilia",
+            "all",
         ),
-        (local, LATE_THRESHOLD_MINUTES, "as_built", "origin_local"),
+        (
+            known_time_zone,
+            LATE_THRESHOLD_MINUTES,
+            "as_built",
+            "brasilia",
+            "known_time_zone",
+        ),
+        (
+            known_time_zone.assign(hour=local_hour),
+            LATE_THRESHOLD_MINUTES,
+            "as_built",
+            "origin_local",
+            "known_time_zone",
+        ),
     ]
     tables = []
-    for sample, threshold, handling, time_basis in variants:
+    for sample, threshold, handling, time_basis, sample_name in variants:
         shares = summarise_shares(
             sample.assign(late=sample["delay_minutes"].gt(threshold)), ["hour"], HOURS
         )
@@ -214,6 +233,7 @@ def robustness_shares(
                 threshold_minutes=threshold,
                 date_error_handling=handling,
                 time_basis=time_basis,
+                sample=sample_name,
             )
         )
     return pd.concat(tables, ignore_index=True), unknown_origins
