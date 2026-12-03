@@ -70,7 +70,7 @@ def fetch_csv(session: requests.Session, url: str) -> tuple[bytes, RetrievalReco
     An interrupted body raises before publication. On the next run, verified
     files can be reused and the interrupted file fetched again.
     """
-    with session.get(url, timeout=TIMEOUT_SECONDS, stream=True) as response:
+    with session.get(url, timeout=TIMEOUT_SECONDS) as response:
         response.raise_for_status()
         content = response.content
 

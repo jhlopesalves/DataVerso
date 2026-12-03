@@ -3,7 +3,6 @@
 import hashlib
 import json
 import re
-from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
 from typing import TypedDict, cast
@@ -30,37 +29,18 @@ def read_retrieval(path: Path) -> Retrieval:
 
 
 def require_study_year(file_names: Iterable[str]) -> int:
-    """Return the year shared by exactly twelve monthly VRA files.
-
-    Raises
-    ------
-    ValueError
-        If a source name is invalid, or the collection does not represent
-        a single complete year. The error lists missing months by year.
-    """
-    months_by_year: dict[int, set[int]] = defaultdict(set)
+    """Return the year shared by a complete set of monthly VRA files."""
+    year_months = []
     for file_name in file_names:
         match = re.fullmatch(r"VRA_([0-9]{4})([1-9]|1[0-2])\.csv", file_name)
         if match is None:
             raise ValueError(f"Unexpected monthly VRA filename: {file_name}")
-        year, month = map(int, match.groups())
-        months_by_year[year].add(month)
-
-    months = set(range(1, 13))
-    if not months_by_year:
-        raise ValueError(f"No VRA source files. Missing months: {sorted(months)}")
-    missing = [
-        f"{year}: {sorted(months - observed)}"
-        for year, observed in sorted(months_by_year.items())
-        if observed != months
-    ]
-    if len(months_by_year) != 1 or missing:
-        message = "Expected exactly twelve VRA files from a single year"
-        if missing:
-            message += f". Missing months by year: {', '.join(missing)}"
-        raise ValueError(message)
-
-    return next(iter(months_by_year))
+        year_months.append((int(match[1]), int(match[2])))
+    (year,) = {year for year, _ in year_months}
+    missing = set(range(1, 13)) - {month for _, month in year_months}
+    if missing:
+        raise ValueError(f"Missing months for {year}: {sorted(missing)}")
+    return year
 
 
 def verify_source_hashes(raw_dir: Path, retrieval: Retrieval) -> None:

@@ -148,7 +148,7 @@ def test_build_requires_all_months(
     (tmp_path / "retrieval.json").write_text(json.dumps(retrieval), encoding="utf-8")
     monkeypatch.setattr(build, "RAW_DIR", tmp_path)
 
-    with pytest.raises(ValueError, match=r"Missing months by year: 2025: \[12\]"):
+    with pytest.raises(ValueError, match=r"Missing months for 2025: \[12\]"):
         build.main()
 
 
