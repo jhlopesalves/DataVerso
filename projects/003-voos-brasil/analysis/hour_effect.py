@@ -1,5 +1,7 @@
 """Tabulate departure delays and quantify uncertainty by scheduled time of day."""
 
+from typing import Final
+
 import airportsdata
 import numpy as np
 import pandas as pd
@@ -9,7 +11,7 @@ from statsmodels.stats.proportion import proportion_confint  # type: ignore[impo
 from analysis.adjustment import PARAMETER_DRAWS, fit_adjusted_shares
 from pipeline.departures import MINUTES_PER_DAY
 
-# ANAC and industry punctuality convention: strictly more than 15 minutes late.
+# CGNA and industry rankings use the common 15-minute departure threshold.
 LATE_THRESHOLD_MINUTES = 15
 # Split scheduled hours into thirds for the more granular delay profile.
 BIN_WIDTH_MINUTES = 20
@@ -22,6 +24,9 @@ RANDOM_SEED = 2025
 # Track upper-tail delays and check whether the hourly pattern persists for
 # longer delays than the main punctuality threshold.
 UPPER_DELAY_QUANTILE = 0.9
+# Use the same empirical CDF definition with and without bootstrap weights.
+QUANTILE_METHOD: Final = "inverted_cdf"
+# ANAC publishes delay percentages at the 30- and 60-minute thresholds.
 ROBUSTNESS_THRESHOLDS = (LATE_THRESHOLD_MINUTES, 30, 60)
 # Source timestamps use Brasília time for all airports.
 SOURCE_TIME_ZONE = "America/Sao_Paulo"
@@ -121,7 +126,7 @@ def delay_quantiles_by_bin(
     for bin_start, sample in flights.groupby("bin_start"):
         delays = sample["delay_minutes"].to_numpy(dtype=np.float64)
         median, p90 = np.quantile(
-            delays, [0.5, UPPER_DELAY_QUANTILE], method="inverted_cdf"
+            delays, [0.5, UPPER_DELAY_QUANTILE], method=QUANTILE_METHOD
         )
         daily_counts = (
             sample.groupby(["day_code", "delay_minutes"])
@@ -139,7 +144,7 @@ def delay_quantiles_by_bin(
                 UPPER_DELAY_QUANTILE,
                 axis=1,
                 weights=replicate_counts,
-                method="inverted_cdf",
+                method=QUANTILE_METHOD,
             )
             lower, upper = np.quantile(boot_p90, [TAIL, 1 - TAIL])
         else:
@@ -186,7 +191,7 @@ def robustness_shares(
         local_hours.append(
             scheduled.dt.tz_localize(SOURCE_TIME_ZONE).dt.tz_convert(zone).dt.hour
         )
-    local_hour = pd.concat(local_hours) if local_hours else pd.Series(dtype=int)
+    local_hour = pd.concat(local_hours)
     known_time_zone = flights.loc[local_hour.index]
 
     variants = [
@@ -299,6 +304,7 @@ def analyse_departures(
             "random_seed": RANDOM_SEED,
             "parameter_draws": PARAMETER_DRAWS,
             "upper_delay_quantile": UPPER_DELAY_QUANTILE,
+            "quantile_method": QUANTILE_METHOD,
             "robustness_thresholds_minutes": ROBUSTNESS_THRESHOLDS,
             "source_time_zone": SOURCE_TIME_ZONE,
         },

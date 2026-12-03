@@ -7,6 +7,7 @@
     "random_seed": 2025,
     "parameter_draws": 1000,
     "upper_delay_quantile": 0.9,
+    "quantile_method": "inverted_cdf",
     "robustness_thresholds_minutes": [
       15,
       30,
@@ -20,7 +21,7 @@
     "grouped_binomial_rows": 374195,
     "parameters": 194,
     "converged": true,
-    "iterations": 6,
+    "iterations": 4,
     "origin_levels_before_pooling": 155,
     "origin_levels_in_model": 146,
     "minimum_departures_for_unpooled_origin": 31,
