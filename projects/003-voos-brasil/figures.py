@@ -37,10 +37,9 @@ PT = {
         "Brasília. Cada decolagem é um ponto: o ângulo marca a hora prevista "
         "e a distância ao centro, o atraso, em escala que comprime atrasos longos. "
         "A linha preta é o percentil 90 do atraso a cada 20 min, com intervalo de 95% "
-        "por bootstrap de dias. Corrigiram-se prováveis erros de data de dias "
-        "inteiros. "
-        "Os pontos vão de 30 min de antecipação a 5 h de atraso. "
-        "Pontos com leve dispersão aleatória para não se sobreporem. "
+        "por bootstrap de dias. Prováveis erros de data em dias inteiros foram "
+        "corrigidos. Pontos limitados a 30 min de antecipação e 5 h de atraso, com "
+        "leve dispersão aleatória. "
         "Nas barras, o intervalo de 95% mais largo tem {widest_interval} p.p."
     ),
     "alt": (
@@ -49,7 +48,7 @@ PT = {
         "distância ao centro, em escala não linear que comprime os atrasos longos. "
         "Pontos verde-petróleo indicam decolagens adiantadas ou até 15 minutos "
         "atrasadas, e pontos marrons indicam atrasos maiores. "
-        "Pontos com leve dispersão aleatória para não se sobreporem. "
+        "Os pontos têm leve dispersão aleatória para não se sobreporem. "
         "A linha preta marca o percentil 90 do atraso a cada 20 minutos, com uma faixa "
         "de 95% por bootstrap de dias. Nas barras por hora prevista, a menor parcela "
         "com mais de 15 minutos de atraso foi de {min_share} das {min_hour} às "
@@ -77,8 +76,8 @@ EN = {
         "that compresses long delays. The black line is "
         "the 90th percentile of delay per 20 min, with a 95% day-bootstrap interval. "
         "Probable whole-day date errors were corrected. "
-        "Dots are capped at 30 min early and 5 h late. "
-        "Dots are slightly jittered so they do not overlap. "
+        "Dots are capped at 30 min early and 5 h late, and slightly jittered so "
+        "they do not overlap. "
         "The widest 95% interval for the bars spans {widest_interval} percentage "
         "points."
     ),

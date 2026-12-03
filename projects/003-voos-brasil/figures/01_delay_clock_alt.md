@@ -1,6 +1,6 @@
 ## Português (Brasil)
 
-Um relógio de 24 horas mostra 769.823 decolagens domésticas regulares em 2025, com o horário previsto de Brasília no ângulo e o atraso na distância ao centro, em escala não linear que comprime os atrasos longos. Pontos verde-petróleo indicam decolagens adiantadas ou até 15 minutos atrasadas, e pontos marrons indicam atrasos maiores. Pontos com leve dispersão aleatória para não se sobreporem. A linha preta marca o percentil 90 do atraso a cada 20 minutos, com uma faixa de 95% por bootstrap de dias. Nas barras por hora prevista, a menor parcela com mais de 15 minutos de atraso foi de 4,5% das 5h às 6h (1 em cada 22), e a maior foi de 22,8% das 22h às 23h (quase 1 em cada 4).
+Um relógio de 24 horas mostra 769.823 decolagens domésticas regulares em 2025, com o horário previsto de Brasília no ângulo e o atraso na distância ao centro, em escala não linear que comprime os atrasos longos. Pontos verde-petróleo indicam decolagens adiantadas ou até 15 minutos atrasadas, e pontos marrons indicam atrasos maiores. Os pontos têm leve dispersão aleatória para não se sobreporem. A linha preta marca o percentil 90 do atraso a cada 20 minutos, com uma faixa de 95% por bootstrap de dias. Nas barras por hora prevista, a menor parcela com mais de 15 minutos de atraso foi de 4,5% das 5h às 6h (1 em cada 22), e a maior foi de 22,8% das 22h às 23h (quase 1 em cada 4).
 
 ## English
 
