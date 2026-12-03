@@ -43,7 +43,10 @@ convention = "numpy"
 
 [tool.mypy]
 strict = true
-files = ["collect.py", "build.py", "analyse.py", "pipeline", "analysis", "audits", "tests"]
+files = [
+    "collect.py", "build.py", "analyse.py", "figures.py", "house_style.py",
+    "pipeline", "analysis", "audits", "tests",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

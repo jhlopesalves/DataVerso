@@ -119,3 +119,19 @@ The recorded-delay variant restores the audit values from
 `date_errors.parquet` for corrected departures. The origin-local variant
 converts scheduled timestamps using the ICAO time zones from `airportsdata`
 and omits departures whose origin has no time zone in that lookup.
+
+## Figures
+
+After building and running the analysis, render the delay clock from this
+project directory.
+
+```sh
+uv run --locked python figures.py
+```
+
+The command writes the [Portuguese](figures/01_delay_clock_pt.png) and
+[English](figures/01_delay_clock_en.png) portraits and their
+[alt text](figures/01_delay_clock_alt.md). Each dot uses the departure's
+scheduled Brasília time and corrected delay. Clipping and jitter affect the
+dot positions only. The outer bars and black line use the saved hourly
+shares and 20-minute delay quantiles with pointwise day-bootstrap intervals.
