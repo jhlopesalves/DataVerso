@@ -18,7 +18,11 @@ MUTED = "#6b6b6b"
 AXIS = "#8f8b83"
 RULE = "#dcd8cf"
 ACCENT = "#0f766e"
-LATE = "#b45309"  # Departures more than 15 minutes late.
+ON_TIME = "#0a4a44"  # Departures early or on time (delay <= 0 min).
+WITHIN_THRESHOLD = "#0f766e"  # Departures over 0 and up to 15 min late.
+MODERATE_LATE = "#d9661a"  # Departures over 15 and up to 60 min late.
+SEVERE_LATE = "#f0b17a"  # Departures more than 60 min late.
+LATE = "#b45309"  # Observed late-share series and extreme-hour labels.
 
 SOCIAL_SIZE = (7.2, 9.0)
 SOCIAL_DPI = 200
