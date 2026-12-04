@@ -10,13 +10,13 @@ The subjects vary, from language and the humanities to urban and social data. Ea
 
 | Project | What it explores | Materials |
 | --- | --- | --- |
-| **001 · Belo Horizonte property transactions** | Declared property values, spatial variation, quality-adjusted trends and clustering around round numbers in municipal ITBI records. | [Project notes](projects/001-bh-itbi/README.md) · [Notebook](projects/001-bh-itbi/dataverso_001.ipynb) |
-| **002 · Brazilian first names in Censo 2022** | Concentration, the names that mark each birth decade, life cycles and spelling fashions in first names by birth decade, from Censo 2022 data collected through IBGE's API. | [Project notes](projects/002-nomes-brasil/README.md) · [Notebook](projects/002-nomes-brasil/dataverso_002.ipynb) |
-| **003 · When Brazilian flights leave late** | The share of domestic departures more than 15 minutes late by scheduled hour, with day-bootstrap uncertainty, a model-based adjustment for airport and airline mix, and robustness checks, from ANAC's 2025 flight records. | [Project notes](projects/003-voos-brasil/README.md) · [Notebook](projects/003-voos-brasil/dataverso_003.ipynb) |
+| **001 Belo Horizonte property transactions** | Declared property values, spatial variation, quality-adjusted trends and clustering around round numbers in municipal ITBI records. | [Project notes](projects/001-bh-itbi/README.md) · [Notebook](projects/001-bh-itbi/dataverso_001.ipynb) |
+| **002 Brazilian first names in Censo 2022** | Concentration, the names that mark each birth decade, life cycles and spelling fashions in first names by birth decade, from Censo 2022 data collected through IBGE's API. | [Project notes](projects/002-nomes-brasil/README.md) · [Notebook](projects/002-nomes-brasil/dataverso_002.ipynb) |
+| **003 When Brazilian flights leave late** | Departure delays across a 24-hour clock in four delay bands, flights per scheduled hour, and observed and schedule-adjusted shares over 15 minutes late, from ANAC's 2025 flight records. | [Project notes](projects/003-voos-brasil/README.md) · [Notebook](projects/003-voos-brasil/dataverso_003.ipynb) |
 
 ## Exploring the work
 
-Each project lives in a numbered directory under [`projects/`](projects/). Start with its README for the research question, data provenance, setup in its own uv environment and methodological limitations, then open the notebook to follow the analysis and its figures. Some projects require separately obtained data or map resources.
+Each project lives in its own folder under [`projects/`](projects/) with a `uv` environment and a README containing the published post, the English figures, the findings, the methods and limitations, and links to the data and code. Open the notebook and scripts linked there for the step-by-step analysis and the command that rebuilds the figures.
 
 ## Licence
 
