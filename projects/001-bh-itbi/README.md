@@ -36,7 +36,7 @@ Where is housing most expensive in Belo Horizonte, how have recorded property va
 
 ### Apartment street faces from R$ 5,000 per m² cluster in Centro-Sul and Buritis
 
-The 13,997 apartment sales of 2023 geocoded to a street-face centroid sit on 4,920 distinct street faces. Classifying street-face medians by transaction quintiles (`numpy.quantile`, with the top quintile starting at R$ 5,000 per m²) places the highest-value faces mainly in Centro-Sul neighbourhoods such as Lourdes, Savassi and Belvedere, alongside a secondary cluster in Buritis.
+The highest-value apartment street faces, from R$ 5,000 per m² upwards, sit mainly in Centro-Sul neighbourhoods such as Lourdes, Savassi and Belvedere, alongside a secondary cluster in Buritis. That top band comes from classifying the medians of the 4,920 distinct street faces in 2023 by transaction quintiles across all 13,997 geocoded apartment sales.
 
 ![A map of Belo Horizonte over a softened topographic base map plots 4,920 street faces as circles sized by 2023 apartment sales (keyed at 1, 10 and 50) and coloured in five quintile bands separated at R$ 2,900, R$ 3,500, R$ 4,100 and R$ 5,000 per square metre. Dark violet circles above R$ 5,000 per square metre concentrate south of Praça Sete around Lourdes, Savassi and Belvedere, and around Buritis.](figures/01_price_map_en.png)
 
@@ -48,32 +48,32 @@ Grouping street-face apartment sales into 1 km haversine distance bands from Pra
 
 ### The raw average overstates the fall
 
-A log-linear hedonic regression (`statsmodels` OLS on 202,204 sales across 192 neighbourhoods, with neighbourhood-clustered standard errors) adjusts real ITBI tax bases per m² for built area, building-age band, property type and neighbourhood. Indexed to 2016 = 100, the adjusted tax-base index fell to 87 in 2022 and recovered to 98 in 2025 (95% CI 95.8–100.1), whereas the unadjusted geometric mean ended at 94 mainly because new builds dropped from 36% of sales in 2016 to 20% in 2025. Fitted to declared values instead of tax bases, the same model reaches 115 in 2025, reflecting a drop in sales declared below the tax base from 69% in 2016 to 24% in 2024 (42% in 2025).
+Indexed to 2016 = 100, the characteristics-adjusted real ITBI tax-base index per m² fell to 87 in 2022 and recovered to 98 in 2025 (95% CI 95.8–100.1), whereas the unadjusted geometric mean ended at 94 mainly because new builds dropped from 36% of sales in 2016 to 20% in 2025. The index comes from a log-linear hedonic regression on built area, building-age band, property type and neighbourhood across 202,204 sales in 192 neighbourhoods, with neighbourhood-clustered standard errors. Fitted to declared values instead of tax bases, the same model reaches 115 in 2025, as the share of sales declared below the tax base fell from 69% in 2016 to 24% in 2024, then rose to 42% in 2025.
 
 ![A line chart indexed to 2016 = 100 compares the adjusted ITBI tax-base index (with 95% confidence lines) against the dashed raw geometric mean from 2016 to 2025, with shaded bands decomposing the gap into building-age band, neighbourhood, and area and type. Both series trough in 2022 and rise to 98 (adjusted) and 94 (raw average) in 2025, with building age accounting for the downward pull.](figures/03_price_index_en.png)
 
 ### Declared values cluster at round numbers
 
-Across 58,177 residential sales in 2023–2025 with nominal declared values from R$ 55,000 to under R$ 1,045,000, 22% are exact multiples of R$ 50,000, and R$ 10,000 bins centred on multiples of R$ 50,000 hold 30.5% of sales against 19.8% expected. Compared with a smooth reference fitted to non-round bins by a Poisson regression with a natural cubic spline (`statsmodels` GLM with `cr()`), sales are 73% above expected at R$ 500,000 and 301% above expected (four times the reference) at R$ 1 million.
+Across 58,177 residential sales in 2023–2025 with nominal declared values from R$ 55,000 to under R$ 1,045,000, 22% are exact multiples of R$ 50,000, and R$ 10,000 bins centred on multiples of R$ 50,000 hold 30.5% of sales against 19.8% expected. Compared with a smooth reference fitted to non-round bins by a Poisson regression with a natural cubic spline, sales are 73% above expected at R$ 500,000 and 301% above expected (four times the reference) at R$ 1 million.
 
 ![Two stacked panels cover nominal declared values from R$ 55,000 to under R$ 1,045,000 in R$ 10,000 bins for 2023–2025. The upper panel shows tall teal bars at multiples of R$ 50,000 rising well above grey non-round bars and a black smooth fitted curve; the lower stem plot shows percentage excess in the round bins, labelled +73% at R$ 500,000 and +301% at R$ 1 million.](figures/04_round_numbers_en.png)
 
 ## Methods
 
-- **Stack:** Python 3.14 managed with `uv` and formatted with `ruff`, importing `huggingface_hub` (`hf_hub_download`), `pandas`, `numpy`, `statsmodels.api`, `statsmodels.formula.api`, `contextily` and `matplotlib`.
-- **Street-face map and distance gradient:** [`dataverso_001.ipynb`](dataverso_001.ipynb) projects street-face centroids to Web Mercator in `numpy` over `contextily` (`Esri.WorldTopoMap`) tiles, classifies 2023 street-face medians with `numpy.quantile`, and groups 2016–2025 apartment sales into 1 km haversine bands from Praça Sete.
-- **Hedonic index and gap decomposition:** [`dataverso_001.ipynb`](dataverso_001.ipynb) fits log-linear models with `statsmodels.formula.api.ols` and neighbourhood-clustered standard errors (`cov_type="cluster"`), then splits the gap between the tax-base index and the raw geometric mean across design-matrix groups in `pandas` and `numpy`.
-- **Round-number bunching:** [`dataverso_001.ipynb`](dataverso_001.ipynb) fits a Poisson GLM with a natural cubic spline (`statsmodels.formula.api.glm` with `cr()` and `statsmodels.api.families.Poisson`) to non-round R$ 10,000 bins and rescales predicted counts to the observed total.
-- **House style:** [`house_style.py`](house_style.py) (`frame`, `style_axes`, `register_fonts`, `format_brl`) and `add_key` in [`dataverso_001.ipynb`](dataverso_001.ipynb) render the bilingual figures in `matplotlib`.
+- **Stack:** Python 3.14 managed with `uv` and formatted with `ruff`, importing `huggingface_hub`, `pandas`, `numpy`, `statsmodels`, `contextily` and `matplotlib`.
+- **Street-face map and distance gradient:** Web Mercator projection and quintile classification of 2023 street-face medians in NumPy over Contextily tiles, plus 1 km haversine distance bands for 2016–2025 apartment sales ([`dataverso_001.ipynb`](dataverso_001.ipynb)).
+- **Hedonic index and gap decomposition:** log-linear OLS in statsmodels with neighbourhood-clustered standard errors, paired with an exact decomposition of the raw-to-adjusted gap in pandas and NumPy ([`dataverso_001.ipynb`](dataverso_001.ipynb)).
+- **Round-number bunching:** a Poisson GLM with a natural cubic spline in statsmodels, fitted to non-round R$ 10,000 bins and rescaled to the observed total ([`dataverso_001.ipynb`](dataverso_001.ipynb)).
+- **House style:** shared figure framing, typography, colour palette and BRL number formatting in Matplotlib ([`house_style.py`](house_style.py), [`dataverso_001.ipynb`](dataverso_001.ipynb)).
 
 ## Limitations
 
-- Declared values and ITBI tax bases are administrative tax records rather than observed market prices, and the share of sales declared below the tax base fell from 69% in 2016 to 24% in 2024 (42% in 2025), driving the divergence between the two hedonic indices.
+- Declared values and ITBI tax bases are administrative tax records rather than observed market prices, and the share of sales declared below the tax base fell from 69% in 2016 to 24% in 2024, then rose to 42% in 2025, driving the divergence between the two hedonic indices.
 - Round-number spikes in declared values cannot separate prices agreed at round figures from values rounded when filing the tax declaration.
 
 ## Data
 
-- Source: [Prefeitura de Belo Horizonte ITBI open data](https://ckan.pbh.gov.br/dataset/0e13bf71-5355-47ce-8607-966413b08c0a) via [`pracadata/brazil-itbi`](https://huggingface.co/datasets/pracadata/brazil-itbi/blob/5908d77ed56fc9adb6dbafaf2cb38f34245bcd76/README.md) (`data/belo_horizonte_transactions.parquet`, pinned commit `5908d77ed56fc9adb6dbafaf2cb38f34245bcd76`, fetched on first run; no separate retrieval date is recorded in the repository).
+- Source: [Prefeitura de Belo Horizonte ITBI open data](https://ckan.pbh.gov.br/dataset/0e13bf71-5355-47ce-8607-966413b08c0a) via [`pracadata/brazil-itbi`](https://huggingface.co/datasets/pracadata/brazil-itbi/blob/5908d77ed56fc9adb6dbafaf2cb38f34245bcd76/README.md) (`data/belo_horizonte_transactions.parquet`, pinned commit `5908d77ed56fc9adb6dbafaf2cb38f34245bcd76`, fetched on first run).
 - Credit: "Fonte: Prefeitura de Belo Horizonte, dados abertos" (CC BY 4.0); this is a derived, unofficial work not affiliated with or endorsed by the municipality.
 - Base map: Esri World Topo Map (© Esri and contributors; [static-map terms](https://doc.esri.com/en/arcgis-online/latest/reference/static-maps.html)).
 
