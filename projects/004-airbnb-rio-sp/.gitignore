@@ -1,0 +1,4 @@
+# Commit the retrieval record alongside ignored raw downloads.
+!/data/raw/
+/data/raw/*
+!/data/raw/retrieval.json
