@@ -15,7 +15,13 @@ from analysis.bootstrap import (
 )
 from analysis.fit import test_splits as splits
 from analysis.study import FOLDS, GROUPS, SEEDS
-from analysis.summarise import _differences, _model_differences, evaluate_city
+from analysis.summarise import (
+    GAP_CONTRASTS,
+    _differences,
+    _gap_changes,
+    _model_differences,
+    evaluate_city,
+)
 
 
 @pytest.mark.parametrize("rung", [1, 2, 3, 4])
@@ -102,18 +108,24 @@ def test_transfer_recovers_a_constant_shift() -> None:
     np.testing.assert_allclose(shape, initial_shape)
 
 
-def test_paired_contrasts_share_replicates() -> None:
-    """Identical predictions differ by zero in every replicate, and signs hold."""
-    rng = np.random.default_rng(4)
+@pytest.fixture
+def sample() -> pd.DataFrame:
+    """Forty listings whose seven hosts and five neighbourhoods cross."""
     size = 40
-    sample = pd.DataFrame(
+    return pd.DataFrame(
         {
             "city": "rio",
             "host_id": [f"host_{i % 7}" for i in range(size)],
             "neighbourhood_cleansed": [f"area_{i % 5}" for i in range(size)],
-            "log_price": rng.normal(5, 0.6, size),
+            "log_price": np.random.default_rng(4).normal(5, 0.6, size),
         }
     )
+
+
+def test_paired_contrasts_share_replicates(sample: pd.DataFrame) -> None:
+    """Identical predictions differ by zero in every replicate, and signs hold."""
+    rng = np.random.default_rng(5)
+    size = len(sample)
     response = sample["log_price"].to_numpy()
     lgbm = response[:, None] + rng.normal(0, 0.3, (size, 2))
     ridge = response[:, None] + rng.normal(0.1, 0.4, (size, 2))
@@ -148,3 +160,19 @@ def test_paired_contrasts_share_replicates() -> None:
     assert city_step.loc[("ridge", "mae_log"), "estimate"] == pytest.approx(
         absolute["ridge"] - lower_step
     )
+
+
+def test_gap_changes_vanish_for_identical_models(sample: pd.DataFrame) -> None:
+    """Equal predictions give a zero gap on every rung, so every change is zero."""
+    response = sample["log_price"].to_numpy()
+    shifts = np.random.default_rng(6).normal(0, 0.3, (len(sample), 2))
+    predictions = {
+        (model, rung): response[:, None] + rung * shifts
+        for model in ("lgbm", "ridge")
+        for rung in (1, 2, 3, 4)
+    }
+    changes = _gap_changes(
+        "rio", evaluate_city(sample, predictions, report_transfer=False)
+    )
+    assert len(changes) == len(GAP_CONTRASTS) * changes["metric"].nunique()
+    assert (changes[["estimate", "lower", "upper"]].to_numpy() == 0).all()

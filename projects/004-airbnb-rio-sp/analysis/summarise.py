@@ -32,6 +32,10 @@ from analysis.study import KEYS, PROCESSED_DIR, RESULTS_DIR, write_manifest
 LADDER_CONTRASTS = ((2, 1), (3, 2), (3, 1), (4, 3))
 # Each pair is the first model minus the second on every rung both were fitted.
 MODEL_CONTRASTS = (("lgbm", "ridge"), ("lgbm_coords", "lgbm"))
+# LightGBM's gap over ridge is compared between rungs: each rung against random
+# listings, and the last step from a new neighbourhood to a new city.
+GAP_MODELS = ("lgbm", "ridge")
+GAP_CONTRASTS = ((2, 1), (3, 1), (4, 1), (4, 3))
 type Case = tuple[str, int]
 
 
@@ -275,6 +279,33 @@ def _transfer(
     return pd.DataFrame(records)
 
 
+def _gap_changes(city: str, summaries: dict[Case, EvaluatedCase]) -> pd.DataFrame:
+    """Compare the model gap between two rungs, pairing all four cases per resample.
+
+    The gap is the first model's metric minus the second's on the same rung.
+    """
+    model, baseline = GAP_MODELS
+    gaps = {
+        rung: summaries[(model, rung)].metrics - summaries[(baseline, rung)].metrics
+        for rung in {rung for contrast in GAP_CONTRASTS for rung in contrast}
+    }
+    return pd.DataFrame(
+        [
+            {
+                "city": city,
+                "model": model,
+                "baseline_model": baseline,
+                "higher_rung": higher,
+                "lower_rung": lower,
+                "metric": metric,
+                **_interval_fields(gaps[higher][:, number] - gaps[lower][:, number]),
+            }
+            for higher, lower in GAP_CONTRASTS
+            for number, metric in enumerate(METRICS)
+        ]
+    )
+
+
 def _individual(
     sample: pd.DataFrame,
     model: str,
@@ -301,6 +332,7 @@ def summarise() -> None:
     cache = prediction_cache()
     plan = FitPlan()
     ladder, differences, model_differences, transfer = [], [], [], []
+    gap_changes = []
     listing_predictions = []
     spread = []
     for city in cities:
@@ -311,6 +343,7 @@ def summarise() -> None:
         ladder.append(metric_table(city, summaries))
         differences.append(_differences(city, summaries))
         model_differences.append(_model_differences(city, summaries))
+        gap_changes.append(_gap_changes(city, summaries))
         transfer.append(_transfer(city, source, summaries))
         for (model, rung), case in summaries.items():
             listing_predictions.append(
@@ -336,6 +369,7 @@ def summarise() -> None:
         ("ladder", ladder),
         ("ladder_differences", differences),
         ("model_differences", model_differences),
+        ("model_gap_changes", gap_changes),
         ("transfer", transfer),
     ):
         pd.concat(frames, ignore_index=True).to_csv(
