@@ -100,5 +100,66 @@
       10
     ],
     "price_tail_covariates": "feature definitions and nearby counts fixed"
+  },
+  "interpret": {
+    "final_models": "lgbm on all of each city per seed, as rung 4's training",
+    "contributions": "LightGBM TreeSHAP, tree path dependent, averaged over seeds",
+    "contribution_storage": "float32 in the ignored cache",
+    "additivity_tolerance": 1e-06,
+    "intervals": "crossed bootstrap of the evaluation city, models fixed",
+    "dependence": {
+      "features": [
+        "accommodates",
+        "bedrooms",
+        "beds",
+        "bathrooms",
+        "minimum_stay",
+        "nearby_listings",
+        "number_of_reviews",
+        "review_scores_rating",
+        "availability_365",
+        "calculated_host_listings_count"
+      ],
+      "value_levels": 50,
+      "bins": 10,
+      "quantiles": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "reported_as_counts": [
+        "calculated_host_listings_count",
+        "number_of_reviews",
+        "number_of_reviews_ltm",
+        "nearby_listings"
+      ]
+    },
+    "transfer": {
+      "top_features": 15,
+      "ranking": "mean absolute contribution difference on target listings",
+      "identity_max_abs": {
+        "são-paulo to rio-de-janeiro": 3.2426602558643935e-07,
+        "rio-de-janeiro to são-paulo": 2.816773454483723e-07
+      }
+    },
+    "permutation": {
+      "rung": 3,
+      "model_seed": 11,
+      "repeats": 5,
+      "shuffle_seed": 4004
+    },
+    "ale": {
+      "features": [
+        "accommodates",
+        "bedrooms",
+        "beds",
+        "bathrooms"
+      ],
+      "grid": "distinct observed values",
+      "comparison_quantiles": [
+        0.1,
+        0.9
+      ]
+    }
   }
 }
