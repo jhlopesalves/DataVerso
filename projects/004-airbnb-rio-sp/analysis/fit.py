@@ -3,7 +3,7 @@
 import hashlib
 import json
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -14,7 +14,7 @@ from numpy.typing import NDArray
 from sklearn.model_selection import GroupKFold, KFold  # type: ignore[import-untyped]
 from threadpoolctl import threadpool_limits  # type: ignore[import-untyped]
 
-from analysis.features import COORDINATES, PreparedData
+from analysis.features import COORDINATES, PreparedData, prepare_data
 from analysis.models import MODELS, fit_predict
 from analysis.study import (
     BLAS_THREADS,
@@ -64,6 +64,24 @@ class FitTiming:
             f"({sum(self.total_fits.values())} fits, excludes feature preparation).",
             flush=True,
         )
+
+
+def prepare_fit_data() -> PreparedData:
+    """Prepare features in the established order used by the fitted models."""
+    data = prepare_data()
+    # LightGBM subsamples features by position. Keep the original position of
+    # minimum_stay even though it now belongs to the calendar in the audit.
+    columns = list(data.predictors.columns)
+    columns.remove("minimum_stay")
+    columns.insert(columns.index("bathrooms") + 1, "minimum_stay")
+    feature_order = [*columns, *COORDINATES]
+    return replace(
+        data,
+        predictors=data.predictors.loc[:, columns],
+        feature_table=(
+            data.feature_table.set_index("feature").loc[feature_order].reset_index()
+        ),
+    )
 
 
 def prediction_cache() -> Path:

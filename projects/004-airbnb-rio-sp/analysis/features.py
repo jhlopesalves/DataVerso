@@ -37,7 +37,6 @@ FEATURE_FAMILIES = {
         "bedrooms",
         "beds",
         "bathrooms",
-        "minimum_stay",
     ),
     "host": ("host_is_superhost", "calculated_host_listings_count"),
     "reviews": (
@@ -48,7 +47,7 @@ FEATURE_FAMILIES = {
         "days_since_first_review",
         "days_since_last_review",
     ),
-    "availability": ("availability_30", "availability_365"),
+    "calendar": ("minimum_stay", "availability_30", "availability_365"),
     "nearby listings": ("nearby_listings",),
 }
 LOG_COUNTS = (

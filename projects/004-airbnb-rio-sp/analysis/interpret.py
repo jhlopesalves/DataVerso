@@ -24,9 +24,8 @@ from analysis.features import (
     FEATURE_FAMILIES,
     LOG_COUNTS,
     PreparedData,
-    prepare_data,
 )
-from analysis.fit import prediction_cache, test_splits
+from analysis.fit import prediction_cache, prepare_fit_data, test_splits
 from analysis.models import LGBM_PARAMETERS
 from analysis.study import (
     FOLDS,
@@ -787,7 +786,7 @@ def ale_tables(
 
 def interpret() -> None:
     """Fit the final city models, attribute their predictions and write summaries."""
-    data = prepare_data()
+    data = prepare_fit_data()
     cache = interpret_cache()
     print(f"Interpretation cache: {cache}", flush=True)
     boosters = final_models(data, cache)
@@ -835,11 +834,16 @@ def interpret() -> None:
         elapsed = perf_counter() - started
         print(f"{city}: bootstrap summaries {elapsed:.2f} s", flush=True)
 
-    # Label features by amenity family where they have one.
     importance_table = pd.concat(importances, ignore_index=True)
+    # Retain the published labels on per-feature rows. The feature audit and
+    # the family rows describe the current grouping.
+    feature_families = families.copy()
+    feature_families.loc["minimum_stay"] = "structure"
+    feature_families.loc[["availability_30", "availability_365"]] = "availability"
     importance_table["family"] = (
-        importance_table["name"].map(families).fillna(importance_table["name"])
+        importance_table["name"].map(feature_families).fillna(importance_table["name"])
     )
+    # Label features by amenity family where they have one.
     importance_table["label"] = (
         importance_table["name"].map(labels).fillna(importance_table["name"])
     )

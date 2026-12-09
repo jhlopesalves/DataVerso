@@ -4,8 +4,8 @@ import argparse
 from importlib.metadata import version
 from time import perf_counter
 
-from analysis.features import MIN_SHARE, NEARBY_RADIUS_KM, prepare_data
-from analysis.fit import FitPlan, prediction_cache, run_fits
+from analysis.features import MIN_SHARE, NEARBY_RADIUS_KM
+from analysis.fit import FitPlan, prediction_cache, prepare_fit_data, run_fits
 from analysis.models import LGBM_PARAMETERS, RIDGE_ALPHAS
 from analysis.study import (
     BLAS_THREADS,
@@ -23,7 +23,7 @@ from analysis.study import (
 def fit() -> None:
     """Construct the feature audit, fit the validation ladder and record provenance."""
     started = perf_counter()
-    data = prepare_data()
+    data = prepare_fit_data()
     print(f"Feature preparation: {perf_counter() - started:.2f} s", flush=True)
     kept = data.amenity_table.loc[data.amenity_table["kept"], "family"].nunique()
     print(f"Kept amenity families: {kept}", flush=True)

@@ -6,13 +6,8 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from analysis.features import (
-    NEARBY_RADIUS_KM,
-    PreparedData,
-    nearby_listings,
-    prepare_data,
-)
-from analysis.fit import FitPlan, prediction_cache, run_fits
+from analysis.features import NEARBY_RADIUS_KM, PreparedData, nearby_listings
+from analysis.fit import FitPlan, prediction_cache, prepare_fit_data, run_fits
 from analysis.study import FOLDS, RESULTS_DIR, SEEDS, write_manifest
 from analysis.summarise import evaluate_city, metric_table, read_predictions
 
@@ -50,7 +45,7 @@ def sensitivity_inputs() -> tuple[
     list[tuple[FitPlan, PreparedData, str, float]], dict[str, dict[str, float]]
 ]:
     """Prepare the immutable fitted population and radius for each variant."""
-    base = prepare_data()
+    base = prepare_fit_data()
     trimmed, thresholds = price_trim(base)
     common = FitPlan(seeds=(SENSITIVITY_SEED,), models=("lgbm",))
     variants = [
