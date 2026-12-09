@@ -40,6 +40,9 @@ from analysis.summarise import replicate_weights
 # TreeSHAP is exact, so contributions plus the expected value must reproduce each
 # raw prediction up to floating-point rounding.
 ADDITIVITY_TOLERANCE = 1e-6
+SHAP_SAMPLE_SIZE = 250
+# Fix the seed to make the figure reproducible.
+SHAP_SAMPLE_SEED = 5_004
 DEPENDENCE_FEATURES = (
     "accommodates",
     "bedrooms",
@@ -530,6 +533,49 @@ def reported_values(predictors: pd.DataFrame, feature: str) -> pd.Series:
     return values
 
 
+def shap_sample(
+    data: PreparedData,
+    attributions: dict[tuple[str, str], Attribution],
+    families: pd.Series,
+) -> pd.DataFrame:
+    """Sample each city's own family contributions and figure colour variables."""
+    colour_features = (
+        "accommodates",
+        "bedrooms",
+        "amenity_count",
+        "reviews_per_month",
+        "nearby_listings",
+        "minimum_stay",
+        "availability_365",
+        "host_is_superhost",
+    )
+    rng = np.random.default_rng(SHAP_SAMPLE_SEED)
+    amenities = families.index[families.eq("amenity")]
+    samples = []
+    for city, positions in city_rows(data).items():
+        selected = rng.choice(positions, size=SHAP_SAMPLE_SIZE, replace=False)
+        keys = data.listings.iloc[selected][KEYS]
+        frame = data.predictors.iloc[selected]
+        contributions = group_sums(
+            attributions[(city, city)].contributions.loc[frame.index], families
+        ).astype(np.float32)
+        contributions.columns = [
+            f"contribution_{str(family).replace(' ', '_')}" for family in contributions
+        ]
+        colours = pd.DataFrame(
+            {
+                feature: (
+                    frame[amenities].sum(axis=1)
+                    if feature == "amenity_count"
+                    else reported_values(frame, feature)
+                )
+                for feature in colour_features
+            }
+        )
+        samples.append(pd.concat([keys, contributions, colours], axis="columns"))
+    return pd.concat(samples, ignore_index=True)
+
+
 def shared_bins(values: pd.Series) -> tuple[str, pd.Series, pd.Series]:
     """Bin a feature pooled over both cities and return the binning and bounds.
 
@@ -900,6 +946,10 @@ def interpret() -> None:
     }
     for name, output in outputs.items():
         output.to_csv(RESULTS_DIR / f"{name}.csv", index=False)
+    figure_sample = shap_sample(data, attributions, families)
+    figure_sample.to_parquet(
+        RESULTS_DIR / "shap_sample.parquet", compression="zstd", index=False
+    )
 
     path = RESULTS_DIR / "analysis_manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
@@ -909,6 +959,12 @@ def interpret() -> None:
         "contribution_storage": "float32 in the ignored cache",
         "additivity_tolerance": ADDITIVITY_TOLERANCE,
         "intervals": "crossed bootstrap of the evaluation city, models fixed",
+        "shap_sample": {
+            "size_per_city": SHAP_SAMPLE_SIZE,
+            "seed": SHAP_SAMPLE_SEED,
+            "scope": "own-city models on their own listings",
+            "columns": list(figure_sample.columns),
+        },
         "dependence": {
             "features": DEPENDENCE_FEATURES,
             "value_levels": VALUE_LEVELS,
