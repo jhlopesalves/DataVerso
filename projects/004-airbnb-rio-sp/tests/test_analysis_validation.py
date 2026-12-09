@@ -11,7 +11,9 @@ from analysis.bootstrap import (
     RankOrder,
     ResponseBootstrap,
     crossed_weights,
+    simultaneous_bands,
     transfer_level_shape,
+    weighted_rec_shares,
 )
 from analysis.fit import test_splits as splits
 from analysis.study import FOLDS, GROUPS, SEEDS
@@ -106,6 +108,50 @@ def test_transfer_recovers_a_constant_shift() -> None:
     assert level[0] == pytest.approx(shift)
     np.testing.assert_allclose(level - initial_level, shift)
     np.testing.assert_allclose(shape, initial_shape)
+
+
+def test_simultaneous_rec_bands_are_nested() -> None:
+    """Higher simultaneous coverage widens the band at every margin."""
+    differences = np.array([[0.1, 0.2], [0.0, 0.1], [0.2, 0.2], [0.13, 0.35]])
+    _, _, lower, upper = simultaneous_bands(differences)
+    assert (np.diff(lower, axis=0) < 0).all()
+    assert (np.diff(upper, axis=0) > 0).all()
+
+
+def test_single_margin_rec_band_matches_studentised_quantile() -> None:
+    """With one margin, the maximum is the single absolute statistic."""
+    differences = np.array([[0.1], [0.0], [0.18], [0.25], [0.12]])
+    _, critical, lower, upper = simultaneous_bands(differences)
+    estimate = differences[0, 0]
+    replicates = differences[1:, 0]
+    se = replicates.std(ddof=1)
+    expected = np.quantile(np.abs(replicates - estimate) / se, 0.95)
+    assert critical[-1] == pytest.approx(expected)
+    assert lower[-1, 0] == pytest.approx(estimate - expected * se)
+    assert upper[-1, 0] == pytest.approx(estimate + expected * se)
+
+
+def test_simultaneous_rec_band_at_zero_standard_error() -> None:
+    """A constant replicate margin has no width and does not affect sup-t."""
+    differences = np.array([[0.2, 0.1], [0.1, 0.0], [0.1, 0.16], [0.1, 0.21]])
+    se, critical, lower, upper = simultaneous_bands(differences)
+    assert se[0] == 0
+    np.testing.assert_array_equal(lower[:, 0], differences[0, 0])
+    np.testing.assert_array_equal(upper[:, 0], differences[0, 0])
+    np.testing.assert_array_equal(critical, simultaneous_bands(differences[:, 1:])[1])
+
+
+def test_weighted_rec_shares_agree_with_direct_counts() -> None:
+    """Check unit and replicated shares, including errors exactly at a margin."""
+    errors = np.array([0.20, 0.13, 0.20, 0.50])
+    margins = np.array([0.0, 0.13, 0.20, 0.80])
+    weights = np.array([[1, 1, 1, 1], [0, 2, 1, 3]], dtype=np.int64)
+    shares = weighted_rec_shares(MedianOrder.from_values(errors), margins, weights)
+    np.testing.assert_array_equal(shares[0], (errors[:, None] <= margins).mean(axis=0))
+    repeated = np.repeat(errors, weights[1])
+    np.testing.assert_array_equal(
+        shares[1], (repeated[:, None] <= margins).mean(axis=0)
+    )
 
 
 @pytest.fixture

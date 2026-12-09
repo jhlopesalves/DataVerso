@@ -14,6 +14,16 @@ CONFIDENCE_LEVEL = 0.95
 # Process a block of weights at a time to bound temporary array sizes.
 BOOTSTRAP_BATCH = 20
 METRICS = ("mdape", "mae_log", "r2_log", "spearman")
+# Half a percentage point is finer than any visible step at slide size.
+REC_MARGIN_STEP = 0.005
+# By 60%, every curve has passed its MdAPE (largest: 32.8%) and gaps narrow.
+REC_MARGIN_MAX = 0.60
+REC_MARGINS = np.linspace(
+    0, REC_MARGIN_MAX, round(REC_MARGIN_MAX / REC_MARGIN_STEP) + 1
+)
+REC_MARGINS = REC_MARGINS.round(3)
+# Three coverage levels make up the fan shown in the REC figure.
+SIMULTANEOUS_LEVELS = (0.50, 0.80, 0.95)
 
 type Floats = NDArray[np.float64]
 type Weights = NDArray[np.int64]
@@ -58,7 +68,7 @@ def bootstrap_weights(
 
 @dataclass(frozen=True)
 class MedianOrder:
-    """A reusable sort order for a median under different weights."""
+    """A reusable sort order for integer-weighted order statistics."""
 
     order: NDArray[np.intp]
     sorted_values: Floats
@@ -75,6 +85,70 @@ class MedianOrder:
         return _middle_values(
             np.broadcast_to(self.sorted_values, cumulative.shape), cumulative
         )
+
+
+def weighted_rec_shares(
+    errors: MedianOrder, margins: Floats, weights: Weights
+) -> Floats:
+    """Compute the share of listing errors at or below each REC margin.
+
+    Parameters
+    ----------
+    errors : MedianOrder
+        Sorted listing errors and their permutation from the original order.
+    margins : ndarray of float
+        Error margins at which to evaluate the cumulative shares.
+    weights : ndarray of int
+        One row of non-negative multiplicities per replicate, in listing order.
+
+    Returns
+    -------
+    ndarray of float
+        Shares with shape (replicates, margins). A zero total weight gives NaN.
+    """
+    ends = np.searchsorted(errors.sorted_values, margins, side="right")
+    cumulative = np.empty((len(weights), len(errors.order) + 1), dtype=np.int64)
+    cumulative[:, 0] = 0
+    np.cumsum(weights[:, errors.order], axis=1, out=cumulative[:, 1:])
+    with np.errstate(invalid="ignore"):
+        return cumulative[:, ends] / cumulative[:, -1:]
+
+
+def simultaneous_bands(
+    differences: Floats, levels: tuple[float, ...] = SIMULTANEOUS_LEVELS
+) -> tuple[Floats, Floats, Floats, Floats]:
+    """Build bootstrap sup-t bands across the margins of one REC contrast.
+
+    Parameters
+    ----------
+    differences : ndarray of float
+        Joint differences across margins, with the unit-weight estimate first
+        and at least two bootstrap replicates after it.
+    levels : tuple of float
+        Simultaneous coverage levels in the requested output order.
+
+    Returns
+    -------
+    standard_error : ndarray of float
+        Sample standard deviation of the replicates at each margin.
+    critical : ndarray of float
+        Quantiles of the maximum absolute studentised errors, one per level.
+    lower, upper : ndarray of float
+        Limits with shape (levels, margins), equal to the estimate at margins
+        with zero standard error.
+    """
+    estimate, replicates = differences[0], differences[1:]
+    # Translation keeps the standard deviation exactly zero for constant draws.
+    standard_error = (replicates - replicates[0]).std(axis=0, ddof=1)
+    studentised = np.divide(
+        np.abs(replicates - estimate),
+        standard_error,
+        out=np.zeros_like(replicates),
+        where=standard_error > 0,
+    )
+    critical = np.quantile(studentised.max(axis=1), levels)
+    half_width = critical[:, None] * standard_error
+    return standard_error, critical, estimate - half_width, estimate + half_width
 
 
 def _middle_values(sorted_values: Floats, cumulative: Weights) -> Floats:

@@ -14,6 +14,8 @@ from analysis.bootstrap import (
     BOOTSTRAP_SEED,
     CONFIDENCE_LEVEL,
     METRICS,
+    REC_MARGINS,
+    SIMULTANEOUS_LEVELS,
     ErrorMetrics,
     Floats,
     MedianOrder,
@@ -22,7 +24,9 @@ from analysis.bootstrap import (
     Weights,
     bootstrap_weights,
     interval,
+    simultaneous_bands,
     transfer_level_shape,
+    weighted_rec_shares,
 )
 from analysis.fit import FitPlan, models_on_rung, prediction_cache, prediction_path
 from analysis.study import KEYS, PROCESSED_DIR, RESULTS_DIR, write_manifest
@@ -48,6 +52,7 @@ class EvaluatedCase:
     by_seed: Floats
     level: Floats | None
     shifted_mdape: Floats | None
+    rec_shares: Floats | None
 
 
 def read_predictions(
@@ -104,7 +109,11 @@ def replicate_weights(sample: pd.DataFrame) -> Iterator[Weights]:
 
 
 def evaluate_city(
-    sample: pd.DataFrame, predictions: dict[Case, Floats], *, report_transfer: bool
+    sample: pd.DataFrame,
+    predictions: dict[Case, Floats],
+    *,
+    report_transfer: bool,
+    report_rec: bool = False,
 ) -> dict[Case, EvaluatedCase]:
     """Evaluate all cases in a city using the same 2,000 crossed resamples."""
     started = perf_counter()
@@ -134,11 +143,24 @@ def evaluate_city(
     stats: dict[Case, list[Floats]] = {case: [] for case in by_case}
     levels: dict[Case, list[Floats]] = {case: [] for case in level_orders}
     shifted: dict[Case, list[Floats]] = {case: [] for case in transfer_ratios}
+    rec: dict[Case, list[Floats]] = {
+        (model, rung): []
+        for model, rung in by_case
+        if report_rec
+        and all((learner, rung) in by_case for learner in GAP_MODELS)
+        and model in GAP_MODELS
+    }
     for block, weights in enumerate(replicate_weights(sample)):
         batch_started = perf_counter()
         weighted = ResponseBootstrap.prepare(weights, response, order)
         for case, errors in by_case.items():
             stats[case].append(errors.evaluate(weighted))
+        for case, shares in rec.items():
+            shares.append(
+                weighted_rec_shares(
+                    by_case[case].percentage_order, REC_MARGINS, weights
+                )
+            )
         for case, median_order in level_orders.items():
             if case in transfer_ratios:
                 level, shift_mdape = transfer_level_shape(
@@ -169,6 +191,7 @@ def evaluate_city(
             seed_metrics[case],
             np.concatenate(levels[case]) if case in levels else None,
             np.concatenate(shifted[case]) if case in shifted else None,
+            np.concatenate(rec[case]) if case in rec else None,
         )
         for case, errors in by_case.items()
     }
@@ -330,6 +353,40 @@ def _individual(
     )
 
 
+def _rec_differences(city: str, summaries: dict[Case, EvaluatedCase]) -> pd.DataFrame:
+    """Build one simultaneous comparison of the two REC curves per paired rung."""
+    model, baseline = GAP_MODELS
+    frames = []
+    for (learner, rung), case in sorted(summaries.items()):
+        if learner != model or case.rec_shares is None:
+            continue
+        baseline_shares = summaries[(baseline, rung)].rec_shares
+        assert baseline_shares is not None
+        differences = case.rec_shares - baseline_shares
+        se, critical, lower, upper = simultaneous_bands(differences)
+        levels = [round(100 * level) for level in SIMULTANEOUS_LEVELS]
+        frame = pd.DataFrame(
+            {
+                "city": city,
+                "model": model,
+                "baseline_model": baseline,
+                "rung": rung,
+                "margin": REC_MARGINS,
+                "model_share": case.rec_shares[0],
+                "baseline_share": baseline_shares[0],
+                "estimate": differences[0],
+                "se": se,
+            }
+        )
+        for level, value in zip(levels, critical, strict=True):
+            frame[f"critical_{level}"] = value
+        for level, lo, hi in zip(levels, lower, upper, strict=True):
+            frame[f"lower_{level}"] = lo
+            frame[f"upper_{level}"] = hi
+        frames.append(frame)
+    return pd.concat(frames, ignore_index=True)
+
+
 def summarise() -> None:
     """Write listing predictions, intervals, paired contrasts and seed-level metrics."""
     listings = pd.read_parquet(PROCESSED_DIR / "listings.parquet")
@@ -339,17 +396,21 @@ def summarise() -> None:
     plan = FitPlan()
     ladder, differences, model_differences, transfer = [], [], [], []
     gap_changes = []
+    rec_differences = []
     listing_predictions = []
     spread = []
     for city in cities:
         sample = listings.loc[listings["city"].eq(city)]
         predictions = read_predictions(sample, city, plan, cache)
-        summaries = evaluate_city(sample, predictions, report_transfer=True)
+        summaries = evaluate_city(
+            sample, predictions, report_transfer=True, report_rec=True
+        )
         (source,) = [other for other in cities if other != city]
         ladder.append(metric_table(city, summaries))
         differences.append(_differences(city, summaries))
         model_differences.append(_model_differences(city, summaries))
         gap_changes.append(_gap_changes(city, summaries))
+        rec_differences.append(_rec_differences(city, summaries))
         transfer.append(_transfer(city, source, summaries))
         for (model, rung), case in summaries.items():
             listing_predictions.append(
@@ -376,6 +437,7 @@ def summarise() -> None:
         ("ladder_differences", differences),
         ("model_differences", model_differences),
         ("model_gap_changes", gap_changes),
+        ("rec_differences", rec_differences),
         ("transfer", transfer),
     ):
         pd.concat(frames, ignore_index=True).to_csv(
@@ -413,5 +475,15 @@ def summarise() -> None:
         "level": "median seed-averaged signed log error",
         "shape_mdape": "average per-listing errors after shifting each seed prediction",
         "comparison": "local rung 3, unshifted mdape",
+    }
+    manifest["rec_differences"] = {
+        "method": "Paired REC share difference with crossed-bootstrap sup-t bands",
+        "reference": (
+            "Montiel Olea and Plagborg-Møller (2019), Journal of Applied Econometrics "
+            "34(1), 1\N{EN DASH}17, doi:10.1002/jae.2656"
+        ),
+        "margins": REC_MARGINS.tolist(),
+        "levels": SIMULTANEOUS_LEVELS,
+        "replicates": BOOTSTRAP_REPLICATES,
     }
     write_manifest(path, manifest)
