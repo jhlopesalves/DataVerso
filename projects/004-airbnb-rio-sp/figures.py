@@ -57,12 +57,9 @@ INTERVAL_WIDTHS, MEDIAN_EDGE, MEDIAN_SIZE = (1.1, 4.2), 1.4, 34
 LADDER_GUTTER, LADDER_FOOT, LADDER_KEY = 0.108, 0.170, 0.067
 # In each rung, leave a small inset and about half a column per city.
 LADDER_INSET, LADDER_CITY_GAP = 24, 0.48
-# Stack the MdAPE, rung heading and subheading with room for a wrapped label.
-LADDER_MDAPE_Y, LADDER_RUNG_Y, LADDER_SUB_Y = 0.122, 0.089, 0.037
-# Preserve 11 pt headings by wrapping the longer neighbourhood labels.
-LADDER_LABEL_WIDTHS = {"pt": (20, 22), "en": (16, 19)}
-# Tight line spacing keeps both lines inside the available label rows.
-LADDER_LABEL_SPACING = 0.97
+# Place the two shared label baselines 34 pixels apart at slide resolution.
+LADDER_MDAPE_Y, LADDER_RUNG_Y = 0.122, 0.067
+LADDER_BASELINE_GAP_PX = 34
 # Give the ratio of one more weight, and set both price guides midway across a band.
 LADDER_PRICE_LINE, PRICE_GUIDE_POWER, PRICE_LABEL_DROP = 1.0, 1.5, 8
 # Distinct bar lengths and an open marker reproduce the interval key at label size.
@@ -109,8 +106,8 @@ AMENITY_CUTS = (21, 40)
 # Reviews per month tertiles: 0.65 and 2 among observed values (0.363 and 1.703 with
 # missing values set to zero for the lowest colour level).
 REVIEW_CUTS = (0.5, 2)
-# Nearby listing count tertiles: 874.333 and 2029.333.
-NEARBY_CUTS = (1000, 3000)
+# Nearby listing count tertiles: 874 and 2,029.
+NEARBY_CUTS = (1000, 2000)
 # Minimum stay tertiles: 1 and 2; distinguish a single night and at least five nights.
 STAY_CUTS = (2, 5)
 # Superhost tertiles: 0 and 1; the binary indicator has only two levels.
@@ -130,14 +127,14 @@ DOUBLE_RANGE = (1.8, 2.2)
 # Make stacks legible and keep them within their half of each row.
 SWARM_PITCH, SWARM_SIZE, SWARM_EDGE = 9.5, 13, 0.3
 SWARM_START, SWARM_STEP, SWARM_HEIGHT = 3, 0.92, 0.44
-# Leave one dot pitch outside the sample extrema and space for both side columns.
-SWARM_PAD, SWARM_GUTTER, SWARM_RIGHT = 1, 0.33, 0.105
+# Leave one dot pitch at the sample extrema and room for unbroken level keys.
+SWARM_PAD, SWARM_GUTTER, SWARM_RIGHT = 1, 0.41, 0.105
 # Keep the title key, axis title and both city values clear of the swarm.
 SWARM_KEY, SWARM_FOOT, SWARM_FACTOR_OFFSET = 0.060, 0.085, 0.20
 # Fix the draw order without giving any shade priority in overlapping stacks.
 SWARM_SEED = 4004
 # Keep the family, colour and level labels aligned within their row.
-SWARM_NAME_Y, SWARM_VAR_Y, SWARM_LEVEL_Y, SWARM_KEY_WRAP = 0.31, 0.075, 0.18, 0.19
+SWARM_NAME_Y, SWARM_VAR_Y, SWARM_LEVEL_Y = 0.31, 0.075, 0.18
 SWARM_NAME_SIZE, SWARM_FACTOR_SIZE, SWARM_ZERO = 11.5, 10.5, 0.9
 
 PT = {
@@ -232,7 +229,7 @@ PT = {
     "reviews_levels": "menos de 0,5|0,5 a 2|2 ou mais",
     "nearby listings": "Vizinhança",
     "nearby listings_variable": "anúncios a 1 km",
-    "nearby listings_levels": "menos de 1 mil|1 a 3 mil|3 mil ou mais",
+    "nearby listings_levels": "menos de 1 mil|1 a 2 mil|2 mil ou mais",
     "calendar": "Calendário",
     "calendar_variable": "estadia mínima",
     "calendar_levels": "1 noite|2 a 4|5 ou mais",
@@ -329,7 +326,7 @@ EN = {
     "reviews_levels": "under 0.5|0.5 to 2|2 or more",
     "nearby listings": "Nearby listings",
     "nearby listings_variable": "listings within 1 km",
-    "nearby listings_levels": "under 1,000|1,000 to 3,000|3,000 or more",
+    "nearby listings_levels": "under 1,000|1,000 to 2,000|2,000 or more",
     "calendar": "Calendar",
     "calendar_variable": "minimum stay",
     "calendar_levels": "1 night|2 to 4|5 or more",
@@ -635,24 +632,26 @@ def draw_ladder(fig: Figure, lang: str) -> str:
                 color=ramp[2],
                 va="center",
             )
-        anchor = data_x + first / px
+        # Centre each label below its pair of city stacks.
+        anchor = data_x + (col + 0.5) * cell / px
+        rung_baseline = y + LADDER_RUNG_Y * h
         fig.text(
             anchor,
-            y + LADDER_RUNG_Y * h,
-            fill(copy[f"rung_{rung}"], LADDER_LABEL_WIDTHS[lang][0]),
+            rung_baseline,
+            copy[f"rung_{rung}"],
             fontsize=LADDER_HEADING_SIZE,
             fontweight="semibold",
-            va="top",
-            linespacing=LADDER_LABEL_SPACING,
+            ha="center",
+            va="baseline",
         )
         fig.text(
             anchor,
-            y + LADDER_SUB_Y * h,
-            fill(copy[f"rung_{rung}_sub"], LADDER_LABEL_WIDTHS[lang][1]),
+            rung_baseline - LADDER_BASELINE_GAP_PX / py,
+            copy[f"rung_{rung}_sub"],
             fontsize=SMALL_LABEL,
             color=style.SUBTLE,
-            va="top",
-            linespacing=LADDER_LABEL_SPACING,
+            ha="center",
+            va="baseline",
         )
     fig.text(
         x,
@@ -1210,14 +1209,6 @@ def draw_shap_families(fig: Figure, lang: str) -> str:
             else (style.LEVEL_GREYS[0], style.LEVEL_GREYS[-1])
         )
         for label, grey in zip(labels, greys, strict=True):
-            measure = fig.text(0, 0, label, fontsize=SMALL_LABEL)
-            label_width = measure.get_window_extent().width
-            measure.remove()
-            if (
-                key_x + (KEY_MARKER + KEY_INSET + label_width) / px
-                > left - KEY_MARKER / px
-            ):
-                key_x, key_y = x, key_y - SWARM_KEY_WRAP * row_height
             key_x = _dot_key(
                 fig,
                 key_x,
