@@ -294,14 +294,14 @@ def _individual(
 
 
 def summarise() -> None:
-    """Write listing errors, intervals, paired contrasts and seed-level metrics."""
+    """Write listing predictions, intervals, paired contrasts and seed-level metrics."""
     listings = pd.read_parquet(PROCESSED_DIR / "listings.parquet")
     listings["log_price"] = np.log(listings["price_brl"].astype("float64"))
     cities = sorted(str(city) for city in listings["city"].unique())
     cache = prediction_cache()
     plan = FitPlan()
     ladder, differences, model_differences, transfer = [], [], [], []
-    listing_errors = []
+    listing_predictions = []
     spread = []
     for city in cities:
         sample = listings.loc[listings["city"].eq(city)]
@@ -313,7 +313,7 @@ def summarise() -> None:
         model_differences.append(_model_differences(city, summaries))
         transfer.append(_transfer(city, source, summaries))
         for (model, rung), case in summaries.items():
-            listing_errors.append(
+            listing_predictions.append(
                 _individual(sample, model, rung, plan.seeds, predictions[(model, rung)])
             )
             for number, metric in enumerate(METRICS):
@@ -342,16 +342,16 @@ def summarise() -> None:
             RESULTS_DIR / f"{name}.csv", index=False
         )
     pd.DataFrame(spread).to_csv(RESULTS_DIR / "seed_spread.csv", index=False)
-    errors = pd.concat(listing_errors, ignore_index=True)
+    held_out = pd.concat(listing_predictions, ignore_index=True)
     labels = [*KEYS, "model", "rung"]
-    floats = [column for column in errors if column not in labels]
+    floats = [column for column in held_out if column not in labels]
     # Sorting by listing turns the repeated keys and outcomes into runs. The byte
     # stream split gives zstd each byte position of the predictions separately.
-    errors.astype(
+    held_out.astype(
         dict.fromkeys(floats, "float32")
         | dict.fromkeys(["city", "model", "rung"], "category")
     ).sort_values(labels, ignore_index=True).to_parquet(
-        RESULTS_DIR / "listing_errors.parquet",
+        RESULTS_DIR / "listing_predictions.parquet",
         index=False,
         compression="zstd",
         compression_level=19,
