@@ -881,13 +881,8 @@ def interpret() -> None:
         print(f"{city}: bootstrap summaries {elapsed:.2f} s", flush=True)
 
     importance_table = pd.concat(importances, ignore_index=True)
-    # Retain the published labels on per-feature rows. The feature audit and
-    # the family rows describe the current grouping.
-    feature_families = families.copy()
-    feature_families.loc["minimum_stay"] = "structure"
-    feature_families.loc[["availability_30", "availability_365"]] = "availability"
-    importance_table["family"] = (
-        importance_table["name"].map(feature_families).fillna(importance_table["name"])
+    importance_table["family"] = importance_table["name"].where(
+        importance_table["scope"].eq("family"), importance_table["name"].map(families)
     )
     # Label features by amenity family where they have one.
     importance_table["label"] = (
