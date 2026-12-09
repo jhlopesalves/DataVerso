@@ -3,7 +3,7 @@
     "listings.parquet": "ffd389fb08e4d02334fbedd62bc076366b34547da746b415462ca9ec27b2f58a",
     "amenities.parquet": "55102385bc324c8bf0613eb50b0bbd023897afaa16f0ae6fe033f81625345b26"
   },
-  "prediction_cache_key": "e86dcf3454b49e820cb2b2901f4fb8c578416a97a9182d0457c55b5f355e6f3b",
+  "prediction_cache_key": "041413bd7bab630c19a9f0857f29ede298ac2873b6bfba97851ec5e477879b75",
   "versions": {
     "numpy": "2.5.5",
     "pandas": "3.1.2",
@@ -107,6 +107,29 @@
     "contribution_storage": "float32 in the ignored cache",
     "additivity_tolerance": 1e-06,
     "intervals": "crossed bootstrap of the evaluation city, models fixed",
+    "shap_sample": {
+      "size_per_city": 250,
+      "seed": 5004,
+      "scope": "own-city models on their own listings",
+      "columns": [
+        "city",
+        "listing_id",
+        "contribution_structure",
+        "contribution_calendar",
+        "contribution_host",
+        "contribution_reviews",
+        "contribution_nearby_listings",
+        "contribution_amenity",
+        "accommodates",
+        "bedrooms",
+        "amenity_count",
+        "reviews_per_month",
+        "nearby_listings",
+        "minimum_stay",
+        "availability_365",
+        "host_is_superhost"
+      ]
+    },
     "dependence": {
       "features": [
         "accommodates",
