@@ -115,7 +115,10 @@ def test_amenity_normalisation_uses_exact_names() -> None:
     amenities = pd.Series(
         [
             parse_amenities('["Washer", "Washer", "Dishwasher", "Pool", "Pool table"]'),
-            parse_amenities('[" washer ", "Straße", "STRASSE", "Café", "Café"]'),
+            parse_amenities(
+                '[" washer ", "Straße", "STRASSE", "Café", "Café", '
+                r'"air fryer  oven", "air fryer oven", " air\u00a0fryer\toven "]'
+            ),
         ]
     )
     table, merges = expand_amenities("rio-de-janeiro", ids, amenities)
@@ -128,8 +131,9 @@ def test_amenity_normalisation_uses_exact_names() -> None:
         ["002", "washer"],
         ["002", "strasse"],
         ["002", "café"],
+        ["002", "air fryer oven"],
     ]
-    assert merges == {"washer": 2, "strasse": 2, "café": 2}
+    assert merges == {"washer": 2, "strasse": 2, "café": 2, "air fryer oven": 3}
 
 
 @pytest.mark.parametrize("value", ["", " \t"])

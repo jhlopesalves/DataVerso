@@ -1,6 +1,7 @@
 """Audit the population with ``uv run --group audit python -m audits.population``."""
 
 import json
+import re
 from pathlib import Path
 from typing import cast
 
@@ -13,6 +14,7 @@ from pipeline.storage import BuildManifest
 
 SQL_PATH = Path(__file__).with_suffix(".sql")
 PROCESSED_DIR = SQL_PATH.parents[1] / "data" / "processed"
+WHITESPACE = re.compile(r"\s+")
 STEP_LABELS = (
     "raw listings",
     "price present and positive",
@@ -42,11 +44,16 @@ def main() -> None:
         connection.create_function(
             "strip_text", lambda text: text.strip(), [VARCHAR], VARCHAR
         )
-        actual = dict(
-            connection.read_parquet(str(PROCESSED_DIR / "amenities.parquet"))
-            .aggregate("city, count(*)", "city")
-            .fetchall()
+        connection.create_function(
+            "collapse_whitespace",
+            lambda text: WHITESPACE.sub(" ", text).strip(),
+            [VARCHAR],
+            VARCHAR,
         )
+        totals = connection.read_parquet(
+            str(PROCESSED_DIR / "amenities.parquet")
+        ).aggregate("city, count(*), count(DISTINCT amenity)", "city")
+        actual = {city: (pairs, names) for city, pairs, names in totals.fetchall()}
         extra_cities = actual.keys() - manifest["cities"].keys()
         if extra_cities:
             raise ValueError(f"Unexpected cities in amenities.parquet: {extra_cities}")
@@ -73,12 +80,13 @@ def main() -> None:
                     f"fallbacks, manifest records {recorded_fallbacks:,}"
                 )
 
-            ((expected_amenities,),) = connection.table("amenity_count").fetchall()
-            actual_amenities = actual.get(city, 0)
-            if expected_amenities != actual_amenities:
+            ((pairs, names),) = connection.table("amenity_counts").fetchall()
+            actual_pairs, actual_names = actual.get(city, (0, 0))
+            if (actual_pairs, actual_names) != (pairs, names):
                 raise ValueError(
-                    f"{city}: DuckDB counted {expected_amenities:,} distinct "
-                    f"listing-name pairs, Parquet has {actual_amenities:,} rows"
+                    f"{city}: DuckDB counted {pairs:,} listing-name pairs and "
+                    f"{names:,} names, while Parquet has {actual_pairs:,} rows and "
+                    f"{actual_names:,} names"
                 )
 
             print(city)
@@ -88,10 +96,11 @@ def main() -> None:
                 f"  {'retained calendar fallbacks':<40} {fallbacks:>10,}"
                 "  matches manifest"
             )
-            print(
-                f"  {'distinct listing-amenity pairs':<40} "
-                f"{expected_amenities:>10,}  matches amenities.parquet"
-            )
+            for label, count in (
+                ("distinct listing-amenity pairs", pairs),
+                ("distinct normalised amenity names", names),
+            ):
+                print(f"  {label:<40} {count:>10,}  matches amenities.parquet")
 
 
 if __name__ == "__main__":

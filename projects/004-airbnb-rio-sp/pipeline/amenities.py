@@ -16,8 +16,8 @@ def parse_amenities(text: str) -> list[str]:
 
 
 def normalise_amenity(name: str) -> str:
-    """Normalise Unicode, surrounding whitespace and case in an exact name."""
-    return unicodedata.normalize("NFC", name).strip().casefold()
+    """Normalise Unicode, whitespace and case in an exact name."""
+    return " ".join(unicodedata.normalize("NFC", name).split()).casefold()
 
 
 def expand_amenities(

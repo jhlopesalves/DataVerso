@@ -24,12 +24,15 @@ SELECT count(*) AS raw_listings,
            AS calendar_fallbacks
 FROM eligibility;
 
-CREATE OR REPLACE TEMP VIEW amenity_count AS
+CREATE OR REPLACE TEMP VIEW amenity_counts AS
 WITH eligible_names AS (
     SELECT id, unnest(CAST(CAST(nullif(strip_text(amenities), '') AS JSON)
                            AS VARCHAR[])) AS raw_name
     FROM eligibility
     WHERE positive_price AND short_stay AND located
+), normalised_names AS (
+    SELECT id, fold_case(collapse_whitespace(nfc_normalize(raw_name))) AS name
+    FROM eligible_names
 )
-SELECT count(DISTINCT (id, fold_case(strip_text(nfc_normalize(raw_name))))) AS names
-FROM eligible_names;
+SELECT count(DISTINCT (id, name)) AS pairs, count(DISTINCT name) AS names
+FROM normalised_names;
