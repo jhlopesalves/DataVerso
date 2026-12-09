@@ -11,6 +11,17 @@ dependencies = [
 ]
 
 [dependency-groups]
+analysis = [
+    "lightgbm>=4.6.0",
+    "numpy>=2.5.5",
+    "scikit-learn>=1.6",
+    "threadpoolctl>=3.6",
+]
+notebook = [
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
+    "nbconvert>=7.17.0",
+]
 audit = [
     "duckdb>=2.0.1",
 ]
@@ -30,6 +41,9 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "ANN", "D"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"*.ipynb" = ["E501", "RUF001", "D"]
 
 [tool.mypy]
 strict = true

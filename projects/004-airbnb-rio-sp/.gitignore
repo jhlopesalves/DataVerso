@@ -2,3 +2,6 @@
 !/data/raw/
 /data/raw/*
 !/data/raw/retrieval.json
+
+# Resumable predictions and local analysis evidence.
+/data/cache/
