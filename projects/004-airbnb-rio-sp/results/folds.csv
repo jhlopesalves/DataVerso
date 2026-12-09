@@ -1,0 +1,97 @@
+city,rung,seed,fold,test_listings,largest_neighbourhood,largest_neighbourhood_share
+rio-de-janeiro,1,11,1,8823,,
+rio-de-janeiro,1,11,2,8822,,
+rio-de-janeiro,1,11,3,8822,,
+rio-de-janeiro,1,11,4,8822,,
+rio-de-janeiro,1,11,5,8822,,
+rio-de-janeiro,1,22,1,8823,,
+rio-de-janeiro,1,22,2,8822,,
+rio-de-janeiro,1,22,3,8822,,
+rio-de-janeiro,1,22,4,8822,,
+rio-de-janeiro,1,22,5,8822,,
+rio-de-janeiro,1,33,1,8823,,
+rio-de-janeiro,1,33,2,8822,,
+rio-de-janeiro,1,33,3,8822,,
+rio-de-janeiro,1,33,4,8822,,
+rio-de-janeiro,1,33,5,8822,,
+rio-de-janeiro,2,11,1,8650,,
+rio-de-janeiro,2,11,2,8629,,
+rio-de-janeiro,2,11,3,8611,,
+rio-de-janeiro,2,11,4,8832,,
+rio-de-janeiro,2,11,5,9389,,
+rio-de-janeiro,2,22,1,8541,,
+rio-de-janeiro,2,22,2,8996,,
+rio-de-janeiro,2,22,3,8834,,
+rio-de-janeiro,2,22,4,8843,,
+rio-de-janeiro,2,22,5,8897,,
+rio-de-janeiro,2,33,1,8703,,
+rio-de-janeiro,2,33,2,9193,,
+rio-de-janeiro,2,33,3,8576,,
+rio-de-janeiro,2,33,4,8886,,
+rio-de-janeiro,2,33,5,8753,,
+rio-de-janeiro,3,11,1,1281,Barra de Guaratiba,0.16705698672911787
+rio-de-janeiro,3,11,2,17771,Copacabana,0.768949411963311
+rio-de-janeiro,3,11,3,5892,Recreio dos Bandeirantes,0.3986761710794297
+rio-de-janeiro,3,11,4,12269,Ipanema,0.2900806911728747
+rio-de-janeiro,3,11,5,6898,Centro,0.44708611191649755
+rio-de-janeiro,3,22,1,18237,Copacabana,0.7493008718539234
+rio-de-janeiro,3,22,2,2861,Santa Teresa,0.5400209716882209
+rio-de-janeiro,3,22,3,4303,Leblon,0.40204508482454104
+rio-de-janeiro,3,22,4,7633,Recreio dos Bandeirantes,0.30774269618760647
+rio-de-janeiro,3,22,5,11077,Barra da Tijuca,0.3004423580391803
+rio-de-janeiro,3,33,1,8590,Barra da Tijuca,0.3874272409778813
+rio-de-janeiro,3,33,2,6598,Ipanema,0.5394058805698697
+rio-de-janeiro,3,33,3,2123,Camorim,0.44041450777202074
+rio-de-janeiro,3,33,4,7491,Recreio dos Bandeirantes,0.31357629154985983
+rio-de-janeiro,3,33,5,19309,Copacabana,0.7077010720389456
+rio-de-janeiro,4,11,1,44111,,
+rio-de-janeiro,4,22,1,44111,,
+rio-de-janeiro,4,33,1,44111,,
+são-paulo,1,11,1,8507,,
+são-paulo,1,11,2,8507,,
+são-paulo,1,11,3,8507,,
+são-paulo,1,11,4,8506,,
+são-paulo,1,11,5,8506,,
+são-paulo,1,22,1,8507,,
+são-paulo,1,22,2,8507,,
+são-paulo,1,22,3,8507,,
+são-paulo,1,22,4,8506,,
+são-paulo,1,22,5,8506,,
+são-paulo,1,33,1,8507,,
+são-paulo,1,33,2,8507,,
+são-paulo,1,33,3,8507,,
+são-paulo,1,33,4,8506,,
+são-paulo,1,33,5,8506,,
+são-paulo,2,11,1,8332,,
+são-paulo,2,11,2,8159,,
+são-paulo,2,11,3,8902,,
+são-paulo,2,11,4,9291,,
+são-paulo,2,11,5,7849,,
+são-paulo,2,22,1,8429,,
+são-paulo,2,22,2,9302,,
+são-paulo,2,22,3,8336,,
+são-paulo,2,22,4,8543,,
+são-paulo,2,22,5,7923,,
+são-paulo,2,33,1,8833,,
+são-paulo,2,33,2,8485,,
+são-paulo,2,33,3,8492,,
+são-paulo,2,33,4,8732,,
+são-paulo,2,33,5,7991,,
+são-paulo,3,11,1,11552,Pinheiros,0.2556267313019391
+são-paulo,3,11,2,6364,Republica,0.5801382778126964
+são-paulo,3,11,3,4436,Perdizes,0.4578449053201082
+são-paulo,3,11,4,6954,Jardim Paulista,0.5158182341098648
+são-paulo,3,11,5,13227,Itaim Bibi,0.3414984501398654
+são-paulo,3,22,1,7238,Itaim Bibi,0.6240674219397624
+são-paulo,3,22,2,5055,Consolacao,0.3584569732937685
+são-paulo,3,22,3,9150,Jardim Paulista,0.39202185792349725
+são-paulo,3,22,4,15355,Republica,0.24044285249104527
+são-paulo,3,22,5,5735,Vila Mariana,0.4840453356582389
+são-paulo,3,33,1,7615,Vila Mariana,0.36454366382140513
+são-paulo,3,33,2,7598,Pinheiros,0.38865490918662804
+são-paulo,3,33,3,6809,Jardim Paulista,0.5268027610515494
+são-paulo,3,33,4,9732,Moema,0.29675297986025484
+são-paulo,3,33,5,10779,Itaim Bibi,0.4190555710177196
+são-paulo,4,11,1,42533,,
+são-paulo,4,22,1,42533,,
+são-paulo,4,33,1,42533,,

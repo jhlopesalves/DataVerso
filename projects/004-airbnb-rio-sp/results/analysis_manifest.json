@@ -1,0 +1,104 @@
+{
+  "input_sha256": {
+    "listings.parquet": "ffd389fb08e4d02334fbedd62bc076366b34547da746b415462ca9ec27b2f58a",
+    "amenities.parquet": "55102385bc324c8bf0613eb50b0bbd023897afaa16f0ae6fe033f81625345b26"
+  },
+  "prediction_cache_key": "e86dcf3454b49e820cb2b2901f4fb8c578416a97a9182d0457c55b5f355e6f3b",
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0"
+  },
+  "target": "log(price_brl)",
+  "min_share": 0.01,
+  "nearby_radius_km": 1.0,
+  "rungs": {
+    "1": "listing",
+    "2": "host",
+    "3": "neighbourhood",
+    "4": "city"
+  },
+  "folds": 5,
+  "fold_shuffle": true,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "ridge": {
+    "alphas": [
+      0.01,
+      0.03162277660168379,
+      0.1,
+      0.31622776601683794,
+      1.0,
+      3.1622776601683795,
+      10.0,
+      31.622776601683793,
+      100.0,
+      316.2277660168379,
+      1000.0
+    ],
+    "numeric": "training median, missing indicators, StandardScaler",
+    "categorical": "one-hot, ignore unknown"
+  },
+  "lgbm": {
+    "objective": "l1",
+    "n_estimators": 1000,
+    "learning_rate": 0.03,
+    "num_leaves": 63,
+    "min_child_samples": 20,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "verbose": -1
+  },
+  "lgbm_coords": "lgbm plus latitude and longitude, rungs 1 to 3",
+  "threads": {
+    "lightgbm": 2,
+    "blas": 2
+  },
+  "bootstrap": {
+    "method": "Owen pigeonhole bootstrap, fixed predictions",
+    "factors": [
+      "host_id",
+      "neighbourhood_cleansed"
+    ],
+    "replicates": 2000,
+    "seed": 2004,
+    "confidence_level": 0.95,
+    "median": "midpoint of the two middle integer-weighted positions",
+    "spearman": "weighted Pearson correlation of weighted mid-ranks"
+  },
+  "transfer": {
+    "level": "median seed-averaged signed log error",
+    "shape_mdape": "average per-listing errors after shifting each seed prediction",
+    "comparison": "local rung 3, unshifted mdape"
+  },
+  "sensitivity": {
+    "seed": 11,
+    "model": "lgbm",
+    "price_tail": 0.005,
+    "price_thresholds": {
+      "rio-de-janeiro": {
+        "lower_brl": 70.0,
+        "upper_brl": 12208.749999999782
+      },
+      "são-paulo": {
+        "lower_brl": 67.338,
+        "upper_brl": 2843.2639999999665
+      }
+    },
+    "radii_km": [
+      0.5,
+      2.0
+    ],
+    "folds": [
+      5,
+      10
+    ],
+    "price_tail_covariates": "feature definitions and nearby counts fixed"
+  }
+}
