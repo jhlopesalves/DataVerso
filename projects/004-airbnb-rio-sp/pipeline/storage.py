@@ -14,11 +14,12 @@ from pipeline.listings import NeighbourhoodCheck
 
 
 class CityManifest(TypedDict):
-    """Dates, data coverage and cumulative listing counts for one city."""
+    """Dates, data coverage, cumulative listing counts and retained fallbacks."""
 
     snapshot_date: str
     last_scraped: tuple[str, str]
     population_steps: dict[str, int]
+    calendar_fallbacks: int
     non_null_share: dict[str, float]
     neighbourhood_check: NeighbourhoodCheck
     amenity_raw_spellings_for_merged_names: dict[str, int]

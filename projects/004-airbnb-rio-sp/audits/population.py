@@ -16,13 +16,14 @@ PROCESSED_DIR = SQL_PATH.parents[1] / "data" / "processed"
 STEP_LABELS = (
     "raw listings",
     "price present and positive",
-    "minimum nights at most 90",
+    "minimum stay known",
+    "minimum stay at most 90 nights",
     "coordinates and neighbourhood present",
 )
 
 
 def main() -> None:
-    """Compare independent DuckDB counts with the manifest and amenities table."""
+    """Recount eligibility, retained calendar fallbacks and amenities in DuckDB."""
     retrieval = read_retrieval(RAW_DIR / RETRIEVAL_NAME)
     verify_source_hashes(RAW_DIR, retrieval)
     manifest = cast(
@@ -57,12 +58,19 @@ def main() -> None:
             ).create_view("raw_listings", replace=True)
             connection.execute(sql)
 
-            (counts,) = connection.table("population_steps").fetchall()
+            ((*counts, fallbacks),) = connection.table("population_steps").fetchall()
             audited = dict(zip(STEP_LABELS, counts, strict=True))
             recorded = manifest["cities"][city]["population_steps"]
             if audited != recorded:
                 raise ValueError(
                     f"{city}: DuckDB {audited} differs from build {recorded}"
+                )
+
+            recorded_fallbacks = manifest["cities"][city]["calendar_fallbacks"]
+            if fallbacks != recorded_fallbacks:
+                raise ValueError(
+                    f"{city}: DuckDB counted {fallbacks:,} retained calendar "
+                    f"fallbacks, manifest records {recorded_fallbacks:,}"
                 )
 
             ((expected_amenities,),) = connection.table("amenity_count").fetchall()
@@ -76,6 +84,10 @@ def main() -> None:
             print(city)
             for label, count in audited.items():
                 print(f"  {label:<40} {count:>10,}  matches manifest")
+            print(
+                f"  {'retained calendar fallbacks':<40} {fallbacks:>10,}"
+                "  matches manifest"
+            )
             print(
                 f"  {'distinct listing-amenity pairs':<40} "
                 f"{expected_amenities:>10,}  matches amenities.parquet"

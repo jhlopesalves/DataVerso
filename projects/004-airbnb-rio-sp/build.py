@@ -17,7 +17,7 @@ PROCESSED_DIR = Path(__file__).resolve().parent / "data" / "processed"
 
 
 def main() -> None:
-    """Verify each recorded snapshot, apply the contract and write the outputs."""
+    """Verify snapshots and publish listings with the source of each minimum stay."""
     retrieval = read_retrieval(RAW_DIR / RETRIEVAL_NAME)
     verify_source_hashes(RAW_DIR, retrieval)
     snapshots = snapshots_from_retrieval(RAW_DIR, retrieval)
@@ -55,6 +55,9 @@ def main() -> None:
             snapshot_date=snapshot.snapshot_date.isoformat(),
             last_scraped=scraped_range(listings["last_scraped"]),
             population_steps=population_steps,
+            calendar_fallbacks=int(
+                selected["minimum_stay_source"].eq("calendar average").sum()
+            ),
             non_null_share={
                 column: float(non_null_share[column]) for column in REQUIRED_COLUMNS
             },

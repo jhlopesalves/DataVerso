@@ -30,7 +30,13 @@ SCORE_COLUMNS = [
     "review_scores_location",
     "review_scores_value",
 ]
-FLOAT_COLUMNS = ["latitude", "longitude", "reviews_per_month", *SCORE_COLUMNS]
+FLOAT_COLUMNS = [
+    "latitude",
+    "longitude",
+    "minimum_nights_avg_ntm",
+    "reviews_per_month",
+    *SCORE_COLUMNS,
+]
 DATE_COLUMNS = ["first_review", "last_review", "last_scraped"]
 DATE_DTYPE: Final = "date32[pyarrow]"
 
@@ -65,6 +71,9 @@ OUTPUT_COLUMNS = [
     "bathroom_kind",
     "price_brl",
     "minimum_nights",
+    "minimum_nights_avg_ntm",
+    "minimum_stay",
+    "minimum_stay_source",
     "maximum_nights",
     "availability_30",
     "availability_365",

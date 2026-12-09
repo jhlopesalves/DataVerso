@@ -20,13 +20,19 @@ class NeighbourhoodCheck(TypedDict):
 def select_population(listings: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
     """Keep listings with positive prices, short minimum stays and usable locations.
 
-    The counts give the remaining rows after each cumulative filter.
+    Use the listing minimum when present and the calendar average otherwise.
+    Return each retained stay with its source and count the cumulative filters.
     """
+    listing_minimum = listings["minimum_nights"]
+    minimum_stay = listing_minimum.astype("Float64").fillna(
+        listings["minimum_nights_avg_ntm"]
+    )
     conditions = {
         "price present and positive": listings["price_brl"].gt(0),
-        f"minimum nights at most {MAX_SHORT_STAY_NIGHTS}": listings[
-            "minimum_nights"
-        ].le(MAX_SHORT_STAY_NIGHTS),
+        "minimum stay known": minimum_stay.notna(),
+        f"minimum stay at most {MAX_SHORT_STAY_NIGHTS} nights": minimum_stay.le(
+            MAX_SHORT_STAY_NIGHTS
+        ),
         "coordinates and neighbourhood present": listings[
             ["latitude", "longitude", "neighbourhood_cleansed"]
         ]
@@ -39,7 +45,14 @@ def select_population(listings: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, i
     for label, condition in conditions.items():
         in_population &= condition.fillna(False)
         steps[label] = int(in_population.sum())
-    return listings.loc[in_population], steps
+    selected = listings.loc[in_population]
+    stay_source = pd.Series("listing", index=selected.index, dtype="string").mask(
+        selected["minimum_nights"].isna(), "calendar average"
+    )
+    return selected.assign(
+        minimum_stay=minimum_stay.loc[in_population],
+        minimum_stay_source=stay_source,
+    ), steps
 
 
 def check_neighbourhoods(

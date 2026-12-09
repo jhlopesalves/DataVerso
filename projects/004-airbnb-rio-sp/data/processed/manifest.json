@@ -9,9 +9,11 @@
       "population_steps": {
         "raw listings": 48247,
         "price present and positive": 44147,
-        "minimum nights at most 90": 43845,
-        "coordinates and neighbourhood present": 43845
+        "minimum stay known": 44147,
+        "minimum stay at most 90 nights": 44111,
+        "coordinates and neighbourhood present": 44111
       },
+      "calendar_fallbacks": 266,
       "non_null_share": {
         "id": 1.0,
         "host_id": 1.0,
@@ -30,6 +32,7 @@
         "number_of_reviews_ltm": 1.0,
         "latitude": 1.0,
         "longitude": 1.0,
+        "minimum_nights_avg_ntm": 1.0,
         "reviews_per_month": 0.812257756958982,
         "review_scores_rating": 0.812257756958982,
         "review_scores_accuracy": 0.8122370302816756,
@@ -215,9 +218,11 @@
       "population_steps": {
         "raw listings": 44080,
         "price present and positive": 42541,
-        "minimum nights at most 90": 42429,
-        "coordinates and neighbourhood present": 42429
+        "minimum stay known": 42541,
+        "minimum stay at most 90 nights": 42533,
+        "coordinates and neighbourhood present": 42533
       },
+      "calendar_fallbacks": 104,
       "non_null_share": {
         "id": 1.0,
         "host_id": 1.0,
@@ -236,6 +241,7 @@
         "number_of_reviews_ltm": 1.0,
         "latitude": 1.0,
         "longitude": 1.0,
+        "minimum_nights_avg_ntm": 1.0,
         "reviews_per_month": 0.8681941923774955,
         "review_scores_rating": 0.8681941923774955,
         "review_scores_accuracy": 0.8676950998185118,
@@ -427,8 +433,8 @@
     "são-paulo/2026-09-14/neighbourhoods.geojson": "600435425a138e25bf62a8d60543c5336af35c4489514fbbf08a3f2a78dc3a61"
   },
   "output_sha256": {
-    "amenities.parquet": "b05c4d8cf078eeff89c91969937fbec3401847bdf16639a8692d779258022aef",
-    "listings.parquet": "350538fdfe95f90e85783ded9ea759b7c7f46b93680c7b9db00f3b54aa9d5cb0",
+    "amenities.parquet": "c22426352dced819d131b909ad52815bb5316d24960683fbc5cdc2c496a50f24",
+    "listings.parquet": "ffd389fb08e4d02334fbedd62bc076366b34547da746b415462ca9ec27b2f58a",
     "rio-de-janeiro.geojson": "5659a536788718f57e749f90eeb911caab870b07674592df5b1d70df9fc1d2e2",
     "são-paulo.geojson": "600435425a138e25bf62a8d60543c5336af35c4489514fbbf08a3f2a78dc3a61"
   }
