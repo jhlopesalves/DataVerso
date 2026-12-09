@@ -20,8 +20,7 @@ REC_MARGIN_STEP = 0.005
 REC_MARGIN_MAX = 0.60
 REC_MARGINS = np.linspace(
     0, REC_MARGIN_MAX, round(REC_MARGIN_MAX / REC_MARGIN_STEP) + 1
-)
-REC_MARGINS = REC_MARGINS.round(3)
+).round(3)
 # Three coverage levels make up the fan shown in the REC figure.
 SIMULTANEOUS_LEVELS = (0.50, 0.80, 0.95)
 
