@@ -68,7 +68,9 @@ def fit() -> None:
 def main() -> None:
     """Run the selected reproducible analysis stage."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["fit", "summarise", "sensitivity"])
+    parser.add_argument(
+        "stage", choices=["fit", "summarise", "sensitivity", "interpret"]
+    )
     args = parser.parse_args()
     start = perf_counter()
     if args.stage == "fit":
@@ -77,10 +79,14 @@ def main() -> None:
         from analysis.summarise import summarise
 
         summarise()
-    else:
+    elif args.stage == "sensitivity":
         from analysis.sensitivity import sensitivity
 
         sensitivity()
+    else:
+        from analysis.interpret import interpret
+
+        interpret()
     print(f"Actual {args.stage} runtime: {perf_counter() - start:.2f} s", flush=True)
 
 

@@ -89,6 +89,20 @@ def _seed_metrics(
     )
 
 
+def replicate_weights(sample: pd.DataFrame) -> Iterator[Weights]:
+    """Yield unit weights, then the seeded crossed host and neighbourhood resamples.
+
+    Every table computed on one evaluation city uses these same resamples, and
+    the first row reproduces the original sample, as `interval` expects.
+    """
+    hosts, _ = pd.factorize(sample["host_id"], sort=True)
+    neighbourhoods, _ = pd.factorize(sample["neighbourhood_cleansed"], sort=True)
+    yield np.ones((1, len(sample)), dtype=np.int64)
+    yield from bootstrap_weights(
+        hosts, neighbourhoods, np.random.default_rng(BOOTSTRAP_SEED)
+    )
+
+
 def evaluate_city(
     sample: pd.DataFrame, predictions: dict[Case, Floats], *, report_transfer: bool
 ) -> dict[Case, EvaluatedCase]:
@@ -96,8 +110,6 @@ def evaluate_city(
     started = perf_counter()
     response = sample["log_price"].to_numpy(dtype=np.float64)
     order = RankOrder.from_values(response)
-    hosts, _ = pd.factorize(sample["host_id"], sort=True)
-    neighbourhoods, _ = pd.factorize(sample["neighbourhood_cleansed"], sort=True)
     unit = np.ones((1, len(sample)), dtype=np.int64)
     unit_sample = ResponseBootstrap.prepare(unit, response, order)
     by_case = {
@@ -119,16 +131,10 @@ def evaluate_city(
         if report_transfer and case[1] == 4
     }
 
-    def draws() -> Iterator[Weights]:
-        yield unit
-        yield from bootstrap_weights(
-            hosts, neighbourhoods, np.random.default_rng(BOOTSTRAP_SEED)
-        )
-
     stats: dict[Case, list[Floats]] = {case: [] for case in by_case}
     levels: dict[Case, list[Floats]] = {case: [] for case in level_orders}
     shifted: dict[Case, list[Floats]] = {case: [] for case in transfer_ratios}
-    for block, weights in enumerate(draws()):
+    for block, weights in enumerate(replicate_weights(sample)):
         batch_started = perf_counter()
         weighted = ResponseBootstrap.prepare(weights, response, order)
         for case, errors in by_case.items():
