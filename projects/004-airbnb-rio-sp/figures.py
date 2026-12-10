@@ -138,10 +138,10 @@ SWARM_NAME_Y, SWARM_VAR_Y, SWARM_LEVEL_Y = 0.31, 0.075, 0.18
 SWARM_NAME_SIZE, SWARM_FACTOR_SIZE, SWARM_ZERO = 11.5, 10.5, 0.9
 
 PT = {
-    "source": "Fonte: Inside Airbnb (CC BY 4.0), retratos de setembro de 2026.",
+    "source": "Fonte: Inside Airbnb (CC BY 4.0), dados coletados em setembro de 2026.",
     "ladder_title": (
-        "O erro do LightGBM cresce com o rigor da\nvalidação e, entre cidades, ganha "
-        "viés"
+        "Na troca de cidade, o LightGBM subestima as\ndiárias do Rio e superestima "
+        "as de São Paulo"
     ),
     "ladder_subtitle": (
         "Diária prevista pelo LightGBM dividida pela anunciada, na validação cruzada "
@@ -152,8 +152,9 @@ PT = {
     "ladder_note": (
         "Nota: LightGBM com perda L1 sobre o log da diária, média de três sementes; "
         "validação cruzada agrupada (GroupKFold) por anfitrião e por bairro, cinco "
-        "partições; na transferência, o modelo é treinado numa cidade e avaliado "
-        "na outra. Pontos: {dots} quantis; contorno: densidade por kernel gaussiano "
+        "partições; na transferência, o modelo é treinado com os anúncios de uma "
+        "cidade e avaliado nos da outra. Pontos: {dots} quantis; contorno: "
+        "densidade por kernel gaussiano "
         "(regra de Scott); traços: percentis {percentiles}. Erro percentual absoluto "
         "mediano (MdAPE)."
     ),
@@ -172,7 +173,8 @@ PT = {
     "intervals": "metade e {central} centrais",
     "median": "mediana",
     "rec_title": (
-        "Nas curvas REC, o LightGBM só supera a\nregressão ridge dentro da mesma cidade"
+        "Nas curvas REC, o LightGBM só supera com\nclareza a ridge dentro da mesma "
+        "cidade"
     ),
     "rec_subtitle": (
         "Diferença entre as curvas REC do LightGBM e da regressão ridge: anúncios a "
@@ -241,8 +243,8 @@ PT = {
 EN = {
     "source": "Source: Inside Airbnb (CC BY 4.0), September 2026 snapshots.",
     "ladder_title": (
-        "LightGBM's error grows as validation tightens\nand, between cities, "
-        "acquires a bias"
+        "Across cities, LightGBM underestimates\nRio's prices and overestimates "
+        "São Paulo's"
     ),
     "ladder_subtitle": (
         "Price predicted by LightGBM divided by the listed price, under "
@@ -252,7 +254,8 @@ EN = {
     "ladder_note": (
         "Note: LightGBM with L1 loss on log price, mean of three seeds; grouped "
         "cross-validation (GroupKFold) by host and by neighbourhood, five folds; in "
-        "transfer, the model is trained in one city and evaluated in the other. "
+        "transfer, the model is trained on one city's listings and evaluated on the "
+        "other's. "
         "Dots: {dots} quantiles; outline: Gaussian kernel density (Scott's rule); "
         "bars: "
         "{percentiles} percentiles. Median absolute percentage error (MdAPE)."
@@ -272,7 +275,7 @@ EN = {
     "intervals": "middle half and middle {central}",
     "median": "median",
     "rec_title": (
-        "On REC curves, LightGBM beats ridge regression\nonly within the same city"
+        "On REC curves, LightGBM clearly beats ridge\nonly within the same city"
     ),
     "rec_subtitle": (
         "Difference between the REC curves of LightGBM and ridge regression: extra "
