@@ -2,13 +2,13 @@
 
 How accurately can we predict the nightly asking price of a new listing, and what happens when the model has never seen its host, neighbourhood or city?
 
-![Erro percentual mediano e distribuição das razões entre a diária prevista pelo LightGBM e a anunciada, por cidade e desenho de validação.](figures/01_ladder_pt.png)
+![Erro percentual mediano e distribuição das razões entre a diária prevista pelo LightGBM e a anunciada, por cidade e desenho de validação.](figures/02_ladder_pt.png)
 
-[English figure](figures/01_ladder_en.png) · [Descrição / alt text](figures/01_ladder_alt.md)
+[English figure](figures/02_ladder_en.png) · [Descrição / alt text](figures/02_ladder_alt.md)
 
-![Diferença entre as curvas REC do LightGBM e da regressão ridge, com intervalos simultâneos, para anúncios novos e transferência entre cidades.](figures/02_rec_difference_pt.png)
+![Diferença entre as curvas REC do LightGBM e da regressão ridge, com intervalos simultâneos, para anúncios novos e transferência entre cidades.](figures/01_rec_difference_pt.png)
 
-[English figure](figures/02_rec_difference_en.png) · [Descrição / alt text](figures/02_rec_difference_alt.md)
+[English figure](figures/01_rec_difference_en.png) · [Descrição / alt text](figures/01_rec_difference_alt.md)
 
 ![Distribuições das contribuições SHAP por família de variáveis, com a contribuição absoluta média em cada cidade.](figures/03_shap_families_pt.png)
 

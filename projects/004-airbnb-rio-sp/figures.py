@@ -25,7 +25,7 @@ FIGURES = PROJECT / "figures"
 CITIES = ("rio-de-janeiro", "são-paulo")
 CITY_NAMES = ("Rio de Janeiro", "São Paulo")
 CITY_RAMPS = (style.RIO_RAMP, style.SP_RAMP)
-STEMS = ("01_ladder", "02_rec_difference", "03_shap_families")
+STEMS = ("01_rec_difference", "02_ladder", "03_shap_families")
 
 # Wrap to the available measure in the two IBM Plex faces used by the frame.
 SUBTITLE_WIDTHS = {"pt": 88, "en": 89}
@@ -1383,7 +1383,7 @@ def main() -> None:
     FIGURES.mkdir(exist_ok=True)
     with mpl.rc_context(style.RC_PARAMS):
         for stem, draw in zip(
-            STEMS, (draw_ladder, draw_rec_difference, draw_shap_families), strict=True
+            STEMS, (draw_rec_difference, draw_ladder, draw_shap_families), strict=True
         ):
             alt = []
             for lang in COPY:
