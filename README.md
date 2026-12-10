@@ -13,6 +13,7 @@ The subjects vary, from language and the humanities to urban and social data. Ea
 | **001 Belo Horizonte property transactions** | Declared property values, spatial variation, quality-adjusted trends and clustering around round numbers in municipal ITBI records. | [Project notes](projects/001-bh-itbi/README.md) · [Notebook](projects/001-bh-itbi/dataverso_001.ipynb) |
 | **002 Brazilian first names in Censo 2022** | Concentration, the names that mark each birth decade, life cycles and spelling fashions in first names by birth decade, from Censo 2022 data collected through IBGE's API. | [Project notes](projects/002-nomes-brasil/README.md) · [Notebook](projects/002-nomes-brasil/dataverso_002.ipynb) |
 | **003 When Brazilian flights leave late** | Departure delays across a 24-hour clock in four delay bands, flights per scheduled hour, and observed and schedule-adjusted shares over 15 minutes late, from ANAC's 2025 flight records. | [Project notes](projects/003-voos-brasil/README.md) · [Notebook](projects/003-voos-brasil/dataverso_003.ipynb) |
+| **004 Airbnb nightly prices in Rio de Janeiro and São Paulo** | LightGBM against ridge regression for nightly asking prices, under validation by listing, host and neighbourhood and transfer between cities, with SHAP attributions, from Inside Airbnb data. | [Project notes](projects/004-airbnb-rio-sp/README.md) · [Notebook](projects/004-airbnb-rio-sp/dataverso_004.ipynb) |
 
 ## Exploring the work
 

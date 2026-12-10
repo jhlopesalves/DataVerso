@@ -1,0 +1,42 @@
+{
+  "rio-de-janeiro/2026-09-22/listings.csv.gz": {
+    "bytes": 27558236,
+    "city": "rio-de-janeiro",
+    "etag": "\"d17e87c012fcabd16bf8cb480bc8ea6c-4\"",
+    "last_modified": "Wed, 30 Sep 2026 03:15:50 GMT",
+    "retrieved_at": "2026-12-08T23:44:50+00:00",
+    "sha256": "d2e4beb2875d975050061c00cc4ec5b1eb275d5c726d5564f1628d9ab27c9484",
+    "snapshot_date": "2026-09-22",
+    "url": "https://data.insideairbnb.com/brazil/rj/rio-de-janeiro/2026-09-22/data/listings.csv.gz"
+  },
+  "rio-de-janeiro/2026-09-22/neighbourhoods.geojson": {
+    "bytes": 2464599,
+    "city": "rio-de-janeiro",
+    "etag": "\"28cbb288cbc3f6826767f25ee9b96e44\"",
+    "last_modified": "Wed, 30 Sep 2026 03:15:41 GMT",
+    "retrieved_at": "2026-12-08T23:44:52+00:00",
+    "sha256": "5659a536788718f57e749f90eeb911caab870b07674592df5b1d70df9fc1d2e2",
+    "snapshot_date": "2026-09-22",
+    "url": "https://data.insideairbnb.com/brazil/rj/rio-de-janeiro/2026-09-22/visualisations/neighbourhoods.geojson"
+  },
+  "são-paulo/2026-09-14/listings.csv.gz": {
+    "bytes": 25840414,
+    "city": "são-paulo",
+    "etag": "\"e995293d7b8edebf798450528dea75a2-4\"",
+    "last_modified": "Sat, 19 Sep 2026 01:35:40 GMT",
+    "retrieved_at": "2026-12-08T23:45:14+00:00",
+    "sha256": "37890e60aef92a54744ae6bb499568f428b75ed45b64fb8daae2cbaa9546c94b",
+    "snapshot_date": "2026-09-14",
+    "url": "https://data.insideairbnb.com/brazil/sp/s%C3%A3o-paulo/2026-09-14/data/listings.csv.gz"
+  },
+  "são-paulo/2026-09-14/neighbourhoods.geojson": {
+    "bytes": 3241386,
+    "city": "são-paulo",
+    "etag": "\"440466dd0dabb8cdc325882c5089ad78\"",
+    "last_modified": "Sat, 19 Sep 2026 01:35:39 GMT",
+    "retrieved_at": "2026-12-08T23:45:17+00:00",
+    "sha256": "600435425a138e25bf62a8d60543c5336af35c4489514fbbf08a3f2a78dc3a61",
+    "snapshot_date": "2026-09-14",
+    "url": "https://data.insideairbnb.com/brazil/sp/s%C3%A3o-paulo/2026-09-14/visualisations/neighbourhoods.geojson"
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "input_sha256": {
+    "listings.parquet": "ffd389fb08e4d02334fbedd62bc076366b34547da746b415462ca9ec27b2f58a",
+    "amenities.parquet": "55102385bc324c8bf0613eb50b0bbd023897afaa16f0ae6fe033f81625345b26"
+  },
+  "prediction_cache_key": "041413bd7bab630c19a9f0857f29ede298ac2873b6bfba97851ec5e477879b75",
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0"
+  },
+  "target": "log(price_brl)",
+  "min_share": 0.01,
+  "nearby_radius_km": 1.0,
+  "rungs": {
+    "1": "listing",
+    "2": "host",
+    "3": "neighbourhood",
+    "4": "city"
+  },
+  "folds": 5,
+  "fold_shuffle": true,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "ridge": {
+    "alphas": [
+      0.01,
+      0.03162277660168379,
+      0.1,
+      0.31622776601683794,
+      1.0,
+      3.1622776601683795,
+      10.0,
+      31.622776601683793,
+      100.0,
+      316.2277660168379,
+      1000.0
+    ],
+    "numeric": "training median, missing indicators, StandardScaler",
+    "categorical": "one-hot, ignore unknown"
+  },
+  "lgbm": {
+    "objective": "l1",
+    "n_estimators": 1000,
+    "learning_rate": 0.03,
+    "num_leaves": 63,
+    "min_child_samples": 20,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "verbose": -1
+  },
+  "lgbm_coords": "lgbm plus latitude and longitude, rungs 1 to 3",
+  "threads": {
+    "lightgbm": 2,
+    "blas": 2
+  },
+  "bootstrap": {
+    "method": "Owen pigeonhole bootstrap, fixed predictions",
+    "factors": [
+      "host_id",
+      "neighbourhood_cleansed"
+    ],
+    "replicates": 2000,
+    "seed": 2004,
+    "confidence_level": 0.95,
+    "median": "midpoint of the two middle integer-weighted positions",
+    "spearman": "weighted Pearson correlation of weighted mid-ranks"
+  },
+  "transfer": {
+    "level": "median seed-averaged signed log error",
+    "shape_mdape": "average per-listing errors after shifting each seed prediction",
+    "comparison": "local rung 3, unshifted mdape"
+  },
+  "sensitivity": {
+    "seed": 11,
+    "model": "lgbm",
+    "price_tail": 0.005,
+    "price_thresholds": {
+      "rio-de-janeiro": {
+        "lower_brl": 70.0,
+        "upper_brl": 12208.749999999782
+      },
+      "são-paulo": {
+        "lower_brl": 67.338,
+        "upper_brl": 2843.2639999999665
+      }
+    },
+    "radii_km": [
+      0.5,
+      2.0
+    ],
+    "folds": [
+      5,
+      10
+    ],
+    "price_tail_covariates": "feature definitions and nearby counts fixed"
+  },
+  "interpret": {
+    "final_models": "lgbm on all of each city per seed, as rung 4's training",
+    "contributions": "LightGBM TreeSHAP, tree path dependent, averaged over seeds",
+    "contribution_storage": "float32 in the ignored cache",
+    "additivity_tolerance": 1e-06,
+    "intervals": "crossed bootstrap of the evaluation city, models fixed",
+    "shap_sample": {
+      "size_per_city": 250,
+      "seed": 5004,
+      "scope": "own-city models on their own listings",
+      "columns": [
+        "city",
+        "listing_id",
+        "contribution_structure",
+        "contribution_calendar",
+        "contribution_host",
+        "contribution_reviews",
+        "contribution_nearby_listings",
+        "contribution_amenity",
+        "accommodates",
+        "bedrooms",
+        "amenity_count",
+        "reviews_per_month",
+        "nearby_listings",
+        "minimum_stay",
+        "availability_365",
+        "host_is_superhost"
+      ]
+    },
+    "dependence": {
+      "features": [
+        "accommodates",
+        "bedrooms",
+        "beds",
+        "bathrooms",
+        "minimum_stay",
+        "nearby_listings",
+        "number_of_reviews",
+        "review_scores_rating",
+        "availability_365",
+        "calculated_host_listings_count"
+      ],
+      "value_levels": 50,
+      "bins": 10,
+      "quantiles": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "reported_as_counts": [
+        "calculated_host_listings_count",
+        "number_of_reviews",
+        "number_of_reviews_ltm",
+        "nearby_listings"
+      ]
+    },
+    "transfer": {
+      "top_features": 15,
+      "ranking": "mean absolute contribution difference on target listings",
+      "identity_max_abs": {
+        "são-paulo to rio-de-janeiro": 3.2426602558643935e-07,
+        "rio-de-janeiro to são-paulo": 2.816773454483723e-07
+      }
+    },
+    "permutation": {
+      "rung": 3,
+      "model_seed": 11,
+      "repeats": 5,
+      "shuffle_seed": 4004
+    },
+    "ale": {
+      "features": [
+        "accommodates",
+        "bedrooms",
+        "beds",
+        "bathrooms"
+      ],
+      "grid": "distinct observed values",
+      "comparison_quantiles": [
+        0.1,
+        0.9
+      ]
+    }
+  },
+  "rec_differences": {
+    "method": "Paired REC share difference with crossed-bootstrap sup-t bands",
+    "reference": "Montiel Olea and Plagborg-Møller (2019), Journal of Applied Econometrics 34(1), 1–17, doi:10.1002/jae.2656",
+    "margins": [
+      0.0,
+      0.005,
+      0.01,
+      0.015,
+      0.02,
+      0.025,
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05,
+      0.055,
+      0.06,
+      0.065,
+      0.07,
+      0.075,
+      0.08,
+      0.085,
+      0.09,
+      0.095,
+      0.1,
+      0.105,
+      0.11,
+      0.115,
+      0.12,
+      0.125,
+      0.13,
+      0.135,
+      0.14,
+      0.145,
+      0.15,
+      0.155,
+      0.16,
+      0.165,
+      0.17,
+      0.175,
+      0.18,
+      0.185,
+      0.19,
+      0.195,
+      0.2,
+      0.205,
+      0.21,
+      0.215,
+      0.22,
+      0.225,
+      0.23,
+      0.235,
+      0.24,
+      0.245,
+      0.25,
+      0.255,
+      0.26,
+      0.265,
+      0.27,
+      0.275,
+      0.28,
+      0.285,
+      0.29,
+      0.295,
+      0.3,
+      0.305,
+      0.31,
+      0.315,
+      0.32,
+      0.325,
+      0.33,
+      0.335,
+      0.34,
+      0.345,
+      0.35,
+      0.355,
+      0.36,
+      0.365,
+      0.37,
+      0.375,
+      0.38,
+      0.385,
+      0.39,
+      0.395,
+      0.4,
+      0.405,
+      0.41,
+      0.415,
+      0.42,
+      0.425,
+      0.43,
+      0.435,
+      0.44,
+      0.445,
+      0.45,
+      0.455,
+      0.46,
+      0.465,
+      0.47,
+      0.475,
+      0.48,
+      0.485,
+      0.49,
+      0.495,
+      0.5,
+      0.505,
+      0.51,
+      0.515,
+      0.52,
+      0.525,
+      0.53,
+      0.535,
+      0.54,
+      0.545,
+      0.55,
+      0.555,
+      0.56,
+      0.565,
+      0.57,
+      0.575,
+      0.58,
+      0.585,
+      0.59,
+      0.595,
+      0.6
+    ],
+    "levels": [
+      0.5,
+      0.8,
+      0.95
+    ],
+    "replicates": 2000
+  }
+}
