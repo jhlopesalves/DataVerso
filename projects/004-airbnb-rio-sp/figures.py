@@ -837,7 +837,7 @@ def _rec_axes(
     ax.text(
         REC_CORNER,
         REC_CORNER,
-        f"+{style.format_number(abs(point), lang, 0)}",
+        _signed(point, lang, 0),
         transform=ax.transAxes,
         ha="right",
         va="top",
@@ -1019,7 +1019,7 @@ def _rec_key(fig: Figure, lang: str, x: float, y: float, w: float, h: float) -> 
     fig.text(
         x + REC_KEY_NUMBER[0] * w,
         lower,
-        "+n",
+        "n",
         va="center",
         fontsize=REC_HEADING_SIZE,
         fontfamily=style.TITLE_FONT,
@@ -1294,8 +1294,8 @@ PT.update(
             "quando a diferença favorece o LightGBM e ocre quando favorece a regressão "
             "ridge. As três faixas mostram os intervalos simultâneos de {levels}. O "
             "ponto "
-            "e a guia pontilhada marcam {margin}; o número no canto mostra a magnitude "
-            "arredondada e a cor identifica o modelo à frente. Nessa margem, as "
+            "e a guia pontilhada marcam {margin}; o número no canto mostra a diferença "
+            "arredondada, e a cor identifica o modelo à frente. Nessa margem, as "
             "diferenças "
             "com intervalos de 95% são {rio_local} e {rio_transfer} no Rio, e "
             "{sp_local} e "
@@ -1350,9 +1350,9 @@ EN.update(
             "100 listings. The line is purple where LightGBM leads and ochre where "
             "ridge "
             "leads. The bands show {levels} simultaneous intervals. The dot and dotted "
-            "guide mark {margin}; the number in the corner gives the rounded magnitude "
-            "and its colour identifies the leading model. At this margin, the "
-            "differences "
+            "guide mark {margin}; the number in the corner gives the rounded "
+            "difference, and its colour identifies the leading model. At this "
+            "margin, the differences "
             "with 95% intervals are {rio_local} and {rio_transfer} in Rio, and "
             "{sp_local} "
             "and {sp_transfer} in São Paulo, for new listing and other city, "
