@@ -1,22 +1,16 @@
 # Airbnb nightly prices in Rio de Janeiro and São Paulo
 
-How accurately can we predict the nightly asking price of a new listing, and what happens when the model has never seen its host, neighbourhood or city?
+[Notebook](dataverso_004.ipynb) · [DataVerso](../../README.md)
 
-![Diferença entre as curvas REC do LightGBM e da regressão ridge, com intervalos simultâneos, para anúncios novos e transferência entre cidades.](figures/01_rec_difference_pt.png)
-
-[English figure](figures/01_rec_difference_en.png) · [Descrição / alt text](figures/01_rec_difference_alt.md)
-
-![Erro percentual mediano e distribuição das razões entre a diária prevista pelo LightGBM e a anunciada, por cidade e desenho de validação.](figures/02_ladder_pt.png)
-
-[English figure](figures/02_ladder_en.png) · [Descrição / alt text](figures/02_ladder_alt.md)
-
-![Distribuições das contribuições SHAP por família de variáveis, com a contribuição absoluta média em cada cidade.](figures/03_shap_families_pt.png)
-
-[English figure](figures/03_shap_families_en.png) · [Descrição / alt text](figures/03_shap_families_alt.md)
+How accurately can a model predict the nightly asking price of an Airbnb listing it has never seen, and what happens when it has never seen the host, the neighbourhood or the city either? Using Inside Airbnb's September 2026 listings for Rio de Janeiro (44,111) and São Paulo (42,533), this project compares LightGBM with ridge regression under four validation designs: random listings, whole hosts, whole neighbourhoods and the other city. It pairs grouped cross-validation with a crossed bootstrap over hosts and neighbourhoods, REC curves with simultaneous bands, and TreeSHAP attributions.
 
 ## The post
 
-Posted on LinkedIn on 11 December 2026 as part of #SextaDeDados, in Brazilian Portuguese.
+![Diferença entre as curvas REC do LightGBM e da regressão ridge, com intervalos simultâneos, para anúncios novos e transferência entre cidades.](figures/01_rec_difference_pt.png)
+
+![Erro percentual mediano e distribuição das razões entre a diária prevista pelo LightGBM e a anunciada, por cidade e desenho de validação.](figures/02_ladder_pt.png)
+
+![Distribuições das contribuições SHAP por família de variáveis, com a contribuição absoluta média em cada cidade.](figures/03_shap_families_pt.png)
 
 > Dentro de cada cidade, o LightGBM prevê a diária de anúncios do Airbnb bem melhor que uma regressão ridge, mas a ridge resiste melhor à troca de cidade. Treinados com os anúncios de São Paulo e testados nos do Rio, os dois não se distinguem (erro percentual mediano de 32,8% no LightGBM e 31,6% na ridge); no sentido inverso, a ridge erra menos (28,4% contra 32,4%).
 >
@@ -37,22 +31,26 @@ Posted on LinkedIn on 11 December 2026 as part of #SextaDeDados, in Brazilian Po
 > - O LightGBM minimiza o erro absoluto no log da diária, o que mira a mediana e limita o peso de diárias extremas.
 >
 > Interpretar modelos clássicos é uma habilidade que costuma ficar à sombra de LLMs e MLOps, e é um dos temas que mais me interessam. Tornar o SHAP legível, para mim e para quem lê, levou muitas tentativas e ainda é um desafio: criar gráficos e aplicar técnicas voltados à interpretação de modelos clássicos.
+>
+> Este é o quarto #SextaDeDados, série semanal de análises de dados. Código e notebook: https://github.com/jhlopesalves/DataVerso/tree/main/projects/004-airbnb-rio-sp
+>
+> #CiênciaDeDados #Estatística #Python
 
 ## Findings
 
-### 1. LightGBM leads within each city, and ridge holds up better across cities
+### LightGBM leads within each city, and ridge holds up better across cities
 
 With random listing hold-out, LightGBM's median absolute percentage error (MdAPE) is 23.1% against ridge's 30.1% in Rio, and 14.3% against 20.3% in São Paulo. The paired differences, LightGBM minus ridge, are −6.9 percentage points [−8.9, −5.5] and −6.0 [−7.1, −5.1], and with neighbourhoods held out they are still −3.1 [−5.3, −1.8] and −3.7 [−4.5, −3.0]. From random listings to held-out neighbourhoods, ridge's MdAPE rises by 0.9 points [0.3, 2.1] in Rio and 0.5 [0.2, 1.0] in São Paulo, and LightGBM's by 4.8 [3.2, 6.4] and 2.7 [1.9, 4.0]. On transfer, the difference is +1.2 points [−3.1, 4.0] for the models trained on São Paulo's listings and tested on Rio's, and +4.0 [1.1, 6.7] in the other direction. At a 20% error margin, the REC difference is +9.5 listings per 100 [6.6, 12.5] in Rio and +13.4 [10.5, 16.3] in São Paulo with random hold-out, and −2.5 [−10.0, 5.0] and −3.9 [−7.9, 0.0] on transfer, with 95% simultaneous bands over the assessed margins. On transfer to São Paulo, LightGBM still ranks listings better than ridge (Spearman difference +0.041 [0.009, 0.075]), and the two cannot be distinguished in mean absolute log error (+0.007 [−0.013, 0.025]). Brackets give 95% crossed-bootstrap intervals. [Validation ladder](results/ladder.csv) · [Model differences](results/model_differences.csv) · [Ladder differences](results/ladder_differences.csv) · [REC differences](results/rec_differences.csv)
 
 LightGBM is the better model when it trains and tests in the same city. Trained on one city's listings and tested on the other's, it loses that lead in median percentage error, although it still orders São Paulo's listings better.
 
-### 2. Across cities, the predictions shift in level
+### Across cities, the predictions shift in level
 
 Across listing, host, neighbourhood and city hold-outs, LightGBM's MdAPE is 23.1% [21.5, 26.5], 24.7% [22.8, 28.2], 27.9% [26.0, 31.1] and 32.8% [29.6, 36.8] in Rio, and 14.3% [13.4, 15.3], 16.7% [15.7, 18.0], 17.0% [15.7, 18.8] and 32.4% [28.9, 36.5] in São Paulo. Hosts and neighbourhoods are crossed rather than nested, so neither hold-out is harder by construction, and in São Paulo their MdAPEs differ by +0.3 points [−0.3, 1.1]. Compared with the neighbourhood hold-out, transfer raises MdAPE by 15.4 points [11.4, 19.4] in São Paulo; in Rio the difference, +4.9 [−0.4, 8.2], cannot be distinguished from zero. The median signed error on transfer is −21.9% [−28.9, −4.6] for the model trained on São Paulo's listings and tested on Rio's, and +24.2% [+17.0, +30.3] in the other direction. With that median shift removed, the MdAPE on transfer is 31.5% [27.3, 37.0] in Rio and 24.5% [23.1, 26.0] in São Paulo, above each city's neighbourhood hold-out by 3.6 points [0.3, 7.3] and 7.5 [6.2, 8.4]. [Validation ladder](results/ladder.csv) · [Ladder differences](results/ladder_differences.csv) · [City transfer](results/transfer.csv)
 
 The São Paulo model tends to price Rio listings too low, while the Rio model tends to price São Paulo listings too high. Correcting the price level removes part of the extra error, not all of it.
 
-### 3. Size and property type weigh most in both cities, about twice as much in Rio
+### Size and property type weigh most in both cities, about twice as much in Rio
 
 The exponentiated mean absolute SHAP contribution for size and type is ×1.39 [1.36, 1.45] in Rio and ×1.17 [1.15, 1.21] in São Paulo; on the log scale, Rio's is 2.06 times São Paulo's. The corresponding factors for amenities, reviews, nearby listings, calendar and host are ×1.16, ×1.17, ×1.14, ×1.07 and ×1.02 in Rio, and ×1.15, ×1.08, ×1.05, ×1.09 and ×1.02 in São Paulo. Comparing each transferred model with the local model on the same listings, the base gap is −0.376 log points on Rio and +0.376 on São Paulo. The structure contribution partly offsets it, at +0.150 [0.138, 0.159] and −0.152 [−0.155, −0.148] log points, respectively. This splits the disagreement between the two cities' models, not the transferred model's error against the asking price. Brackets give 95% crossed-bootstrap intervals with fitted models held fixed. [Family importance](results/shap_importance.csv) · [Transfer attribution](results/transfer_attribution.csv)
 
@@ -60,9 +58,14 @@ The city models start from different price levels, and the way they use property
 
 ## Methods
 
-- [pandas](analysis/summarise.py) and [NumPy](analysis/bootstrap.py) for data and metrics. [scikit-learn `RidgeCV` and LightGBM with the L1 objective](analysis/models.py) on log price, with [`GroupKFold`](analysis/fit.py) for host and neighbourhood hold-outs.
-- [Crossed bootstrap](analysis/bootstrap.py) (Owen, 2007), [REC curves](analysis/bootstrap.py) (Bi and Bennett, 2003) and [simultaneous sup-t bands](analysis/bootstrap.py) (Montiel Olea and Plagborg-Møller, 2019).
-- [TreeSHAP](analysis/interpret.py) (Lundberg et al., 2020), [accumulated local effects](analysis/interpret.py) (ALE, Apley and Zhu, 2020) and [quantile dotplots](figures.py) (Kay et al., 2016).
+- **Stack:** Python 3.14 managed with `uv`, checked with `ruff`, `mypy` and `pytest`, importing `pandas`, `numpy`, `scipy`, `scikit-learn`, `lightgbm`, `pyarrow`, `duckdb`, `requests`, `beautifulsoup4` and `matplotlib`.
+- **Population:** typed and filtered listings, normalised amenity names and the original neighbourhood boundaries, built in pandas ([`pipeline/`](pipeline/)), with a DuckDB audit that recomputes every population step from the raw files ([`audits/population.sql`](audits/population.sql)).
+- **Models:** scikit-learn `RidgeCV` and LightGBM with the L1 objective, both on log price, LightGBM averaged over three seeds ([`analysis/models.py`](analysis/models.py)).
+- **Validation:** random five-fold splits, `GroupKFold` by host and by neighbourhood, and transfer between the two cities ([`analysis/fit.py`](analysis/fit.py)).
+- **Uncertainty:** a crossed (pigeonhole) bootstrap over hosts and neighbourhoods with the predictions held fixed (Owen, 2007), and REC curves (Bi and Bennett, 2003) with simultaneous sup-t bands (Montiel Olea and Plagborg-Møller, 2019) ([`analysis/bootstrap.py`](analysis/bootstrap.py), [`analysis/summarise.py`](analysis/summarise.py)).
+- **Sensitivity:** price-tail trimming, the nearby-listings radius and the number of folds ([`analysis/sensitivity.py`](analysis/sensitivity.py)).
+- **Interpretation:** TreeSHAP (Lundberg et al., 2020) by feature family, the attribution of the two city models' disagreement, grouped permutation importance and accumulated local effects (Apley and Zhu, 2020) ([`analysis/interpret.py`](analysis/interpret.py)).
+- **Figures:** the REC difference with simultaneous bands, quantile dotplots (Kay et al., 2016) with Gaussian kernel density outlines, and SHAP beeswarms by family, in Matplotlib ([`figures.py`](figures.py), [`house_style.py`](house_style.py)).
 
 ## Limitations
 
@@ -73,19 +76,22 @@ The city models start from different price levels, and the way they use property
 
 ## Data
 
-Inside Airbnb supplied detailed listings and neighbourhood boundaries under CC BY 4.0. The snapshots are from 22 September 2026 for Rio de Janeiro and 14 September 2026 for São Paulo. The build types and filters listings, normalises amenity names and copies the original boundaries. [Inside Airbnb](https://insideairbnb.com/get-the-data/) · [Licence](https://creativecommons.org/licenses/by/4.0/) · [Retrieval record](data/raw/retrieval.json)
+- Source: Inside Airbnb, [detailed listings and neighbourhood boundaries](https://insideairbnb.com/get-the-data/) for Rio de Janeiro (snapshot of 22 September 2026) and São Paulo (14 September 2026) (URLs, dates and hashes in [`data/raw/retrieval.json`](data/raw/retrieval.json), population steps in [`data/processed/manifest.json`](data/processed/manifest.json)).
+- Population: a positive recorded price, coordinates, a neighbourhood and a minimum stay of at most 90 nights. Brazilian law caps a seasonal rental (*locação para temporada*) at 90 days ([Lei 8.245/1991, art. 48](https://www.planalto.gov.br/ccivil_03/leis/l8245.htm#art48)), and the filter applies that cap to the listing's minimum stay. A missing price marks an inactive listing; a missing minimum stay falls back to `minimum_nights_avg_ntm`, the average calendar minimum over the next 365 days.
+- Currency: prices are in Brazilian reais (BRL); the dollar sign is an export artefact ([Inside Airbnb data dictionary](https://docs.google.com/spreadsheets/d/1iWCNJcSutYqpULSQHlNyGInUvHg2BoUGoNRIGa6Szc4/edit?usp=sharing)).
+- Credit: Inside Airbnb, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-The population requires a positive recorded price, coordinates, a neighbourhood and a minimum stay of at most 90 nights. Brazilian law caps a seasonal rental (*locação para temporada*) at 90 days, and the filter applies that cap to the listing's minimum stay. The filter treats a missing price as inactive. If the listing's minimum stay is missing, the build uses `minimum_nights_avg_ntm`, the average calendar minimum stay over the next 365 days. Prices are recorded in Brazilian reais (BRL). The dollar sign is an export artefact. [Lei 8.245/1991, art. 48](https://www.planalto.gov.br/ccivil_03/leis/l8245.htm#art48) · [Inside Airbnb data dictionary][dictionary]
+## Files
 
-[dictionary]: https://docs.google.com/spreadsheets/d/1iWCNJcSutYqpULSQHlNyGInUvHg2BoUGoNRIGa6Szc4/edit?usp=sharing
+- [`dataverso_004.ipynb`](dataverso_004.ipynb) — walkthrough of the population, hosts and neighbourhoods, features, the validation ladder, transfer, sensitivity and interpretability.
+- [`collect.py`](collect.py), [`build.py`](build.py), [`analyse.py`](analyse.py) and [`figures.py`](figures.py) (with [`pipeline/`](pipeline/), [`analysis/`](analysis/) and [`house_style.py`](house_style.py)) — download, data build, models and intervals, and figure rendering.
+- [`data/processed/`](data/processed/) and [`results/`](results/) — committed listings, amenities, boundaries and provenance manifest, and the ladder, model-difference, REC, transfer, sensitivity and SHAP tables.
+- [`figures/`](figures/) — the three figures in Portuguese and English, with alt text in [`01_rec_difference_alt.md`](figures/01_rec_difference_alt.md), [`02_ladder_alt.md`](figures/02_ladder_alt.md) and [`03_shap_families_alt.md`](figures/03_shap_families_alt.md).
+- [`audits/`](audits/) and [`tests/`](tests/) — DuckDB population audit and `pytest` suite.
 
-## Reproduce locally
-
-Run from this directory. The figures and notebook use the committed tables. To rebuild from raw data, use the snapshots recorded in `data/raw/retrieval.json` and run `build.py`, then `analyse.py` with `fit`, `summarise`, `sensitivity` and `interpret`. The collector discovers the latest available snapshots.
+## Run it
 
 ```sh
 uv sync --locked --group analysis --group notebook
 uv run --locked python figures.py
 ```
-
-[Notebook](dataverso_004.ipynb)
