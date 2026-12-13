@@ -28,7 +28,7 @@ Does a domestic flight's scheduled departure hour go with its chance of leaving 
 >
 > Depois de dois carrosséis, esta é a primeira imagem única da série, na aposta de que fique mais visível no feed. Reunir nela os dados, a incerteza e uma leitura rápida foi difícil; se deu certo, ainda não sei.
 >
-> Este é o terceiro #SextaDeDados, série semanal de análises em dados, estatística e visualização. Código, notebook e metodologia: https://lnkd.in/dMSpNNTw
+> Esta é a terceira edição do DataVerso, série semanal de análises em dados, estatística e visualização. Código, notebook e metodologia: https://lnkd.in/dMSpNNTw
 >
 > #CiênciaDeDados #Estatística #Python
 

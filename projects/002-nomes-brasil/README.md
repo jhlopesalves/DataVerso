@@ -16,7 +16,7 @@ How did Brazilian first names change from one birth decade to the next? Using IB
 
 > Entre as pessoas com nomes femininos nascidas nos anos 1950, bastam 25 nomes para reunir metade delas. Nos anos 1980, são necessários 80; nos anos 2010, bastam de novo 37. Os nomes se diversificaram durante décadas e, depois dos anos 1990, voltaram a se concentrar.
 >
-> Este é o segundo #SextaDeDados, série semanal em que analiso um conjunto de dados público, com o código aberto no DataVerso. Desta vez, coletei diretamente da API do IBGE os primeiros nomes do Censo Demográfico 2022: 16 mil páginas, 128 mil nomes e a década de nascimento de 186 milhões de pessoas.
+> Esta é a segunda edição do DataVerso, série semanal em que analiso um conjunto de dados público, com o código aberto no GitHub. Desta vez, coletei diretamente da API do IBGE os primeiros nomes do Censo Demográfico 2022: 16 mil páginas, 128 mil nomes e a década de nascimento de 186 milhões de pessoas.
 >
 > 1. O peso dos nomes mais comuns. Maria chegou a 31% das pessoas com nomes femininos nascidas nos anos 1950, caiu para 4% nos anos 1990 e voltou a 13% nos anos 2020. José fez o mesmo caminho até 2%, mas não voltou. Entre os nomes femininos e entre os masculinos, os dez mais comuns de cada década reuniam mais de 40% das pessoas nos anos 1940 e 1950, cerca de 20% nos anos 1980 e 1990, e perto de um terço nos anos 2020.
 >
@@ -32,7 +32,7 @@ How did Brazilian first names change from one birth decade to the next? Using IB
 >
 > Fonte: IBGE, Censo Demográfico 2022, Nomes no Brasil.
 >
-> #SextaDeDados #Censo2022 #IBGE #Linguística #LinguísticaDeCorpus #Estatística  #CiênciaDeDados #VisualizaçãoDeDados #AnáliseDeDados #Python  #OpenSource
+> #Censo2022 #IBGE #Linguística #LinguísticaDeCorpus #Estatística  #CiênciaDeDados #VisualizaçãoDeDados #AnáliseDeDados #Python  #OpenSource
 
 ## Findings
 

@@ -16,7 +16,7 @@ Where is housing most expensive in Belo Horizonte, how have recorded property va
 
 > Em Belo Horizonte, o metro quadrado mais caro não fica no centro, e o número de imóveis declarados por R$ 1 milhão é o quádruplo do esperado.
 >
-> Este é o primeiro #SextaDeDados, uma série semanal de análises de dados públicos com estatística, programação e visualização. O código de cada análise está no DataVerso, meu repositório no GitHub. Os dados desta edição são os registros do ITBI, o imposto pago na compra de um imóvel. A Prefeitura de Belo Horizonte publica esses registros como dados abertos; a análise usa mais de 200 mil vendas de casas e apartamentos de 2016 a 2025.
+> Esta é a primeira edição do DataVerso, uma série semanal de análises de dados públicos com estatística, programação e visualização. O código de cada análise está no DataVerso, meu repositório no GitHub. Os dados desta edição são os registros do ITBI, o imposto pago na compra de um imóvel. A Prefeitura de Belo Horizonte publica esses registros como dados abertos; a análise usa mais de 200 mil vendas de casas e apartamentos de 2016 a 2025.
 >
 > 1. Onde o metro quadrado custa mais. Entre os apartamentos vendidos em 2023, as faces de quadra com mediana do valor declarado a partir de R$ 5 mil por m² ficam sobretudo no Centro-Sul, em bairros como Lourdes, Savassi e Belvedere, e no Buritis.
 >
@@ -30,7 +30,7 @@ Where is housing most expensive in Belo Horizonte, how have recorded property va
 >
 > Fonte: Prefeitura de Belo Horizonte, dados abertos (ITBI), via pracadata/brazil-itbi.
 >
-> #SextaDeDados #VisualizaçãoDeDados #BeloHorizonte #OpenSource #Estatística #CiênciaDeDados #DataScience #Python #Matplotlib #Map #DataVisualization #Plot #RealState #Cluster #Hedonic #MachineLearning
+> #VisualizaçãoDeDados #BeloHorizonte #OpenSource #Estatística #CiênciaDeDados #DataScience #Python #Matplotlib #Map #DataVisualization #Plot #RealState #Cluster #Hedonic #MachineLearning
 
 ## Findings
 

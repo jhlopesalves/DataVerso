@@ -2,7 +2,7 @@
 
 **Explorations in data, statistics and visualisation.**
 
-DataVerso is where I collect short, independent analytical projects published as part of **#SextaDeDados**. Each exploration starts with a question and develops it through data, code and statistical reasoning, with particular attention to how the results are communicated visually.
+DataVerso is where I collect short, independent analytical projects, published as a weekly series on LinkedIn. Each exploration starts with a question and develops it through data, code and statistical reasoning, with particular attention to how the results are communicated visually.
 
 The subjects vary, from language and the humanities to urban and social data. Each project has its own methods, data sources and limitations.
 

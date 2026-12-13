@@ -32,7 +32,7 @@ How accurately can a model predict the nightly asking price of an Airbnb listing
 >
 > Interpretar modelos clássicos é uma habilidade que costuma ficar à sombra de LLMs e MLOps, e é um dos temas que mais me interessam. Tornar o SHAP legível, para mim e para quem lê, levou muitas tentativas e ainda é um desafio: criar gráficos e aplicar técnicas voltados à interpretação de modelos clássicos.
 >
-> Este é o quarto #SextaDeDados, série semanal de análises de dados. Código e notebook: https://github.com/jhlopesalves/DataVerso/tree/main/projects/004-airbnb-rio-sp
+> Esta é a quarta edição do DataVerso, série semanal de análises de dados. Código e notebook: https://github.com/jhlopesalves/DataVerso/tree/main/projects/004-airbnb-rio-sp
 >
 > #CiênciaDeDados #Estatística #Python
 
