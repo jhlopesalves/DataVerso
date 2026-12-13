@@ -1,6 +1,6 @@
 # The chance of a delay rises through the day
 
-[Notebook](dataverso_003.ipynb) · [DataVerso](../../README.md)
+[Notebook](dataverso_003.ipynb) - [DataVerso](../../README.md)
 
 Does a domestic flight's scheduled departure hour go with its chance of leaving more than 15 minutes late? Using ANAC's *Voo Regular Ativo* (VRA) records for 2025 (769,823 regular domestic passenger departures across 365 days), this project examines departure delays across the 24-hour clock in Brasília time. It pairs pandas and NumPy tabulations with a whole-day bootstrap for uncertainty, a day-clustered logistic regression in statsmodels to adjust for airport, airline, month and weekday, a DuckDB duplicate check, and a radial figure in Matplotlib.
 

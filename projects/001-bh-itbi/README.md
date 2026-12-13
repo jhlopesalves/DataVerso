@@ -1,6 +1,6 @@
 # Belo Horizonte's housing market in ITBI records
 
-[Notebook](dataverso_001.ipynb) · [DataVerso](../../README.md)
+[Notebook](dataverso_001.ipynb) - [DataVerso](../../README.md)
 
 Where is housing most expensive in Belo Horizonte, how have recorded property values moved in real terms, and how strongly do declarations cluster at round numbers? Using municipal property-transfer tax (ITBI) records from `pracadata/brazil-itbi` (205,436 house and apartment sales from 2016 to 2025, filtered from 516,725 records spanning January 2008 to September 2026), this project maps street-face prices and compares declared values with tax bases. It uses pandas and NumPy for spatial summaries, statsmodels for a hedonic regression index and a spline-based Poisson bunching model, and Matplotlib with Contextily for the figures and map.
 

@@ -1,6 +1,6 @@
 # Brazilian first names in Censo 2022
 
-[Notebook](dataverso_002.ipynb) · [DataVerso](../../README.md)
+[Notebook](dataverso_002.ipynb) - [DataVerso](../../README.md)
 
 How did Brazilian first names change from one birth decade to the next? Using IBGE's *Nomes no Brasil* rankings and SIDRA age tables from Censo Demográfico 2022 (128,458 first names and the birth decades of 186 million residents, from the 1930s to the 2020s), this project traces name concentration, generational names, popularity trajectories and spelling fashions. It combines concentration indices and Hill numbers in pandas, NumPy and SciPy with Hardie's Log Ratio from corpus linguistics, k-means clustering in scikit-learn and charts in Matplotlib.
 
