@@ -9,6 +9,16 @@
       "edition": "003",
       "dir": "projects/003-voos-brasil",
       "featured": true
+    },
+    {
+      "edition": "002",
+      "dir": "projects/002-nomes-brasil",
+      "featured": true
+    },
+    {
+      "edition": "001",
+      "dir": "projects/001-bh-itbi",
+      "featured": true
     }
   ]
 }

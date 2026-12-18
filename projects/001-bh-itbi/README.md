@@ -82,6 +82,7 @@ Across 58,177 residential sales in 2023–2025 with nominal declared values from
 - [`dataverso_001.ipynb`](dataverso_001.ipynb) — data download, filtering, audit tables, spatial analysis, hedonic regressions, bunching model and figure generation.
 - [`house_style.py`](house_style.py) — typography, colour palette, framing and number formatters for Matplotlib.
 - [`figures/`](figures/) — five rendered PNG compositions (the audit bar chart and four carousel charts) in Portuguese and English.
+- [`web/`](web/) — the figures as shown on jhlopesalves.github.io: the plots cut from the published PNGs as WebP, with each cut's box, caption and alt text in `figures.json`, and the finding, limitation and tab labels in `edition.json`.
 
 ## Run it
 

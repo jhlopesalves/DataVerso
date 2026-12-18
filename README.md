@@ -19,7 +19,7 @@ The subjects vary, from language and the humanities to urban and social data. Ea
 
 Each project lives in its own folder under [`projects/`](projects/) with a `uv` environment and a README containing the published post, the English figures, the findings, the methods and limitations, and links to the data and code. Open the notebook and scripts linked there for the step-by-step analysis and the command that rebuilds the figures.
 
-[`catalogue.json`](catalogue.json) lists the editions with a `web/` folder, which jhlopesalves.github.io reads for its DataVerso gallery.
+[`catalogue.json`](catalogue.json) lists the editions with a `web/` folder, which jhlopesalves.github.io reads for its DataVerso gallery; `uvx --with pillow pytest tests` checks those folders.
 
 ## Licence
 

@@ -1,0 +1,46 @@
+{
+  "edition": "002",
+  "title": {
+    "en": "Brazilian first names in Censo 2022",
+    "pt": "Prenomes brasileiros no Censo 2022"
+  },
+  "finding": {
+    "en": "Names with k, w or y, th, a doubled consonant, or ending in -son or -ton went from 4% of people born in the 1950s to 20% of those born in the 2000s. The fashions divide by sex: -son reached 9% of men's names in the 1980s, and doubled consonants 9% of women's names in the 2010s.",
+    "pt": "Nomes com k, w ou y, th, consoante dobrada ou terminação -son e -ton passaram de 4% dos nascidos nos anos 1950 para 20% dos nascidos nos anos 2000. Essas modas se dividem por sexo: -son chegou a 9% dos nomes masculinos nos anos 1980, e as consoantes dobradas, a 9% dos femininos nos anos 2010."
+  },
+  "limit": {
+    "en": "IBGE counts only the first word of a name, so Maria Eduarda counts as Maria, and the decades describe people alive in 2022, not births.",
+    "pt": "O IBGE conta só a primeira palavra do nome, então Maria Eduarda entra como Maria; e as décadas descrevem pessoas vivas em 2022, não nascimentos."
+  },
+  "post": "https://www.linkedin.com/posts/jhlopesalves_dataverso-002-ugcPost-7532070625969004544-CH-f/",
+  "figures": [
+    {
+      "stem": "04_spelling",
+      "label": {
+        "en": "Spelling",
+        "pt": "Grafia"
+      }
+    },
+    {
+      "stem": "01_top_names",
+      "label": {
+        "en": "Top names",
+        "pt": "Nomes mais comuns"
+      }
+    },
+    {
+      "stem": "02_generations",
+      "label": {
+        "en": "Generations",
+        "pt": "Gerações"
+      }
+    },
+    {
+      "stem": "03_life_cycles",
+      "label": {
+        "en": "Life cycles",
+        "pt": "Ciclos de vida"
+      }
+    }
+  ]
+}

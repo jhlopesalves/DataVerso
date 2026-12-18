@@ -87,6 +87,7 @@ Names containing k, w or y, th, a doubled consonant letter, or ending in -son or
 - [`collect.py`](collect.py), [`build.py`](build.py), [`check_outputs.py`](check_outputs.py) and [`house_style.py`](house_style.py) — API downloader, validated Parquet builder, output regression checker and Matplotlib house style.
 - [`data/processed/`](data/processed/) and [`results/`](results/) — committed Parquet inputs, provenance manifest and CSV result tables.
 - [`figures/`](figures/) — four rendered PNG compositions in Portuguese and English.
+- [`web/`](web/) — the figures as shown on jhlopesalves.github.io: the plots cut from the published PNGs as WebP, with each cut's box, caption and alt text in `figures.json`, and the finding, limitation and tab labels in `edition.json`.
 - [`audit/`](audit/) and [`tests/`](tests/) — independent recomputation from raw API responses and `pytest` build tests.
 
 ## Run it

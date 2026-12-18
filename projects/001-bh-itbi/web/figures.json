@@ -1,0 +1,130 @@
+{
+  "01_price_map": {
+    "title": {
+      "en": "Where a square metre costs most",
+      "pt": "Onde o metro quadrado custa mais"
+    },
+    "subtitle": {
+      "en": "Apartments sold in Belo Horizonte in 2023. Each circle is a street face: its size shows the number of sales and its colour the median declared price per m².",
+      "pt": "Apartamentos vendidos em Belo Horizonte em 2023. Cada círculo é uma face de quadra: o tamanho indica o número de vendas e a cor, a mediana do valor declarado por m²."
+    },
+    "source": {
+      "en": "Belo Horizonte City Hall (ITBI), via pracadata/brazil-itbi.",
+      "pt": "Prefeitura de Belo Horizonte (ITBI), via pracadata/brazil-itbi."
+    },
+    "alt": {
+      "en": "A map of Belo Horizonte over a softened topographic base map plots 4,920 street faces as circles sized by 2023 apartment sales (keyed at 1, 10 and 50) and coloured in five quintile bands separated at R$ 2,900, R$ 3,500, R$ 4,100 and R$ 5,000 per square metre. Dark violet circles above R$ 5,000 per square metre concentrate south of Praça Sete around Lourdes, Savassi and Belvedere, and around Buritis.",
+      "pt": "Mapa de bolhas dos apartamentos vendidos em Belo Horizonte em 2023 por face de quadra, com tamanho pelo número de vendas e cor pela mediana do valor declarado por metro quadrado."
+    },
+    "crop": {
+      "en": [
+        24,
+        225,
+        1056,
+        1211
+      ],
+      "pt": [
+        24,
+        225,
+        1056,
+        1211
+      ]
+    }
+  },
+  "02_distance_gradient": {
+    "title": {
+      "en": "The priciest square metre is not in the centre",
+      "pt": "O metro quadrado mais caro não fica no centro"
+    },
+    "subtitle": {
+      "en": "Median declared price per m² of apartments sold in Belo Horizonte, in three periods, by distance from Praça Sete.",
+      "pt": "Mediana do valor declarado por m² dos apartamentos vendidos em Belo Horizonte, em três períodos, conforme a distância da Praça Sete."
+    },
+    "source": {
+      "en": "Belo Horizonte City Hall (ITBI), via pracadata/brazil-itbi.",
+      "pt": "Prefeitura de Belo Horizonte (ITBI), via pracadata/brazil-itbi."
+    },
+    "alt": {
+      "en": "A line chart shows median IPCA-adjusted declared apartment prices per square metre in September 2026 reais across 1 km distance bands from Praça Sete up to 14 km for 2016–2018, 2019–2021 and 2022–2025. All three lines start lower in the 0–1 km band, jump to a sharp peak in the 1–2 km band near R$ 6,000 per square metre, and decline across outer bands.",
+      "pt": "Gráfico de linhas da mediana do valor declarado por metro quadrado de apartamentos em Belo Horizonte em três períodos, conforme a distância em linha reta da Praça Sete."
+    },
+    "crop": {
+      "en": [
+        24,
+        233,
+        1056,
+        1211
+      ],
+      "pt": [
+        24,
+        233,
+        1056,
+        1211
+      ]
+    }
+  },
+  "03_price_index": {
+    "title": {
+      "en": "The raw average overstates the fall",
+      "pt": "A média bruta exagera a queda"
+    },
+    "subtitle": {
+      "en": "ITBI tax base per m² of houses and apartments sold in Belo Horizonte, adjusted by IPCA inflation. Index with 2016 = 100.",
+      "pt": "Base de cálculo do ITBI por m² de casas e apartamentos vendidos em Belo Horizonte, corrigida pelo IPCA. Índice com 2016 = 100."
+    },
+    "source": {
+      "en": "Belo Horizonte City Hall (ITBI), via pracadata/brazil-itbi.",
+      "pt": "Prefeitura de Belo Horizonte (ITBI), via pracadata/brazil-itbi."
+    },
+    "alt": {
+      "en": "A line chart indexed to 2016 = 100 compares the adjusted ITBI tax-base index (with 95% confidence lines) against the dashed raw geometric mean from 2016 to 2025, with shaded bands decomposing the gap into building-age band, neighbourhood, and area and type. Both series trough in 2022 and rise to 98 (adjusted) and 94 (raw average) in 2025, with building age accounting for the downward pull.",
+      "pt": "Gráfico de linhas comparando o índice hedônico ajustado da base de cálculo do ITBI por metro quadrado e a média geométrica bruta de 2016 a 2025, com faixas de decomposição."
+    },
+    "crop": {
+      "en": [
+        24,
+        232,
+        1056,
+        1165
+      ],
+      "pt": [
+        24,
+        231,
+        1056,
+        1165
+      ]
+    }
+  },
+  "04_round_numbers": {
+    "title": {
+      "en": "Declared values cluster at round numbers",
+      "pt": "Declarações se agrupam em números redondos"
+    },
+    "subtitle": {
+      "en": "Houses and apartments in Belo Horizonte, {BUNCH_YEARS[0]}–{BUNCH_YEARS[1]}. From R$55,000 to under R$1,045,000, {exact_share:.0%} of declared values are exact multiples of R$50,000.",
+      "pt": "Casas e apartamentos em Belo Horizonte, {BUNCH_YEARS[0]}–{BUNCH_YEARS[1]}. Dos valores declarados de 55 mil a menos de 1,045 milhão de reais, {exact_share:.0%} são múltiplos exatos de R$ 50 mil."
+    },
+    "source": {
+      "en": "Belo Horizonte City Hall (ITBI), via pracadata/brazil-itbi.",
+      "pt": "Prefeitura de Belo Horizonte (ITBI), via pracadata/brazil-itbi."
+    },
+    "alt": {
+      "en": "Two stacked panels cover nominal declared values from R$ 55,000 to under R$ 1,045,000 in R$ 10,000 bins for 2023–2025. The upper panel shows tall teal bars at multiples of R$ 50,000 rising well above grey non-round bars and a black smooth fitted curve; the lower stem plot shows percentage excess in the round bins, labelled +73% at R$ 500,000 and +301% at R$ 1 million.",
+      "pt": "Gráfico em dois painéis mostrando a contagem de vendas por faixa de R$ 10 mil frente a uma curva suave de referência e o excesso percentual nos múltiplos de R$ 50 mil."
+    },
+    "crop": {
+      "en": [
+        24,
+        231,
+        1056,
+        1211
+      ],
+      "pt": [
+        24,
+        231,
+        1056,
+        1211
+      ]
+    }
+  }
+}
