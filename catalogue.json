@@ -1,0 +1,14 @@
+{
+  "editions": [
+    {
+      "edition": "004",
+      "dir": "projects/004-airbnb-rio-sp",
+      "featured": true
+    },
+    {
+      "edition": "003",
+      "dir": "projects/003-voos-brasil",
+      "featured": true
+    }
+  ]
+}

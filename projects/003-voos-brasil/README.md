@@ -75,6 +75,7 @@ Morning and late-evening schedules serve different airports and airlines. Standa
 - [`collect.py`](collect.py), [`build.py`](build.py), [`analyse.py`](analyse.py) and [`figures.py`](figures.py) (with [`pipeline/`](pipeline/), [`analysis/`](analysis/) and [`house_style.py`](house_style.py)) — download, data build, statistical models and figure rendering.
 - [`data/processed/`](data/processed/) and [`results/`](results/) — committed departures table, provenance manifest and hourly, quantile, adjusted, robustness and monthly tables.
 - [`figures/`](figures/) — rendered Delay Clock PNGs in Portuguese and English and [`01_delay_clock_alt.md`](figures/01_delay_clock_alt.md).
+- [`web/`](web/) — the figures as shown on jhlopesalves.github.io: plot-only SVGs, their captions and alt text in `figures.json` (generated), and the finding, limitation and tab labels in `edition.json` (written by hand).
 - [`audits/`](audits/) and [`tests/`](tests/) — DuckDB duplicate audit and `pytest` suite.
 
 ## Run it
@@ -82,4 +83,5 @@ Morning and late-evening schedules serve different airports and airlines. Standa
 ```sh
 uv sync
 uv run python figures.py
+uv run python figures.py --web
 ```

@@ -87,6 +87,7 @@ The city models start from different price levels, and the way they use property
 - [`collect.py`](collect.py), [`build.py`](build.py), [`analyse.py`](analyse.py) and [`figures.py`](figures.py) (with [`pipeline/`](pipeline/), [`analysis/`](analysis/) and [`house_style.py`](house_style.py)) — download, data build, models and intervals, and figure rendering.
 - [`data/processed/`](data/processed/) and [`results/`](results/) — committed listings, amenities, boundaries and provenance manifest, and the ladder, model-difference, REC, transfer, sensitivity and SHAP tables.
 - [`figures/`](figures/) — the three figures in Portuguese and English, with alt text in [`01_rec_difference_alt.md`](figures/01_rec_difference_alt.md), [`02_ladder_alt.md`](figures/02_ladder_alt.md) and [`03_shap_families_alt.md`](figures/03_shap_families_alt.md).
+- [`web/`](web/) — the figures as shown on jhlopesalves.github.io: plot-only SVGs, their captions and alt text in `figures.json` (generated), and the finding, limitation and tab labels in `edition.json` (written by hand).
 - [`audits/`](audits/) and [`tests/`](tests/) — DuckDB population audit and `pytest` suite.
 
 ## Run it
@@ -94,4 +95,5 @@ The city models start from different price levels, and the way they use property
 ```sh
 uv sync --locked --group analysis --group notebook
 uv run --locked python figures.py
+uv run --locked python figures.py --web
 ```

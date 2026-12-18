@@ -1,6 +1,7 @@
 """Draw the bilingual validation, REC difference and SHAP figures."""
 
 import json
+import sys
 from pathlib import Path
 from textwrap import fill
 
@@ -22,6 +23,7 @@ from analysis.bootstrap import Floats
 PROJECT = Path(__file__).resolve().parent
 RESULTS = PROJECT / "results"
 FIGURES = PROJECT / "figures"
+WEB = PROJECT / "web"
 CITIES = ("rio-de-janeiro", "são-paulo")
 CITY_NAMES = ("Rio de Janeiro", "São Paulo")
 CITY_RAMPS = (style.RIO_RAMP, style.SP_RAMP)
@@ -349,6 +351,7 @@ def _frame(
     note: str,
     *,
     subtitle_width: int | None = None,
+    draw: bool = True,
 ) -> tuple[float, float, float, float]:
     frame = style.frame(
         fig,
@@ -356,6 +359,7 @@ def _frame(
         subtitle=fill(subtitle, subtitle_width or SUBTITLE_WIDTHS[lang]),
         source=COPY[lang]["source"],
         note=fill(note, NOTE_WIDTHS[lang]),
+        draw=draw,
     )
     # Keep the selected line breaks when a language needs a slightly wider measure.
     available = frame[2] * fig.get_figwidth() * fig.dpi
@@ -446,7 +450,7 @@ def _ladder_alt(
     )
 
 
-def draw_ladder(fig: Figure, lang: str) -> str:
+def draw_ladder(fig: Figure, lang: str, *, framed: bool = True) -> str:
     """Draw paired quantile dot stacks on log price ratios; return alt text."""
     copy = COPY[lang]
     predictions = pd.read_parquet(
@@ -489,6 +493,7 @@ def draw_ladder(fig: Figure, lang: str) -> str:
             dot_share=style.format_percent(1 / N_DOTS, lang, 0)
         ),
         copy["ladder_note"].format(dots=N_DOTS, percentiles=_join(percentiles, lang)),
+        draw=framed,
     )
     px, py = fig.get_figwidth() * fig.dpi, fig.get_figheight() * fig.dpi
     data_x, data_y = x + w * LADDER_GUTTER, y + h * LADDER_FOOT
@@ -851,7 +856,7 @@ def _rec_axes(
     )
 
 
-def draw_rec_difference(fig: Figure, lang: str) -> str:
+def draw_rec_difference(fig: Figure, lang: str, *, framed: bool = True) -> str:
     """Draw the paired REC curves as a difference and simultaneous fan."""
     copy = COPY[lang]
     rec = pd.read_csv(RESULTS / "rec_differences.csv").loc[
@@ -885,6 +890,7 @@ def draw_rec_difference(fig: Figure, lang: str) -> str:
         copy["rec_title"],
         copy["rec_subtitle"].format(hundred=100),
         copy["rec_note"].format(replicates=style.format_number(replicates, lang, 0)),
+        draw=framed,
     )
     low, high = 100 * float(rec["lower_95"].min()), 100 * float(rec["upper_95"].max())
     limits = (
@@ -1079,7 +1085,7 @@ def _shap_swarm(
     )
 
 
-def draw_shap_families(fig: Figure, lang: str) -> str:
+def draw_shap_families(fig: Figure, lang: str, *, framed: bool = True) -> str:
     """Draw city-paired swarms of sampled log contributions; return alt text."""
     copy = COPY[lang]
     sample = pd.read_parquet(RESULTS / "shap_sample.parquet")
@@ -1113,6 +1119,7 @@ def draw_shap_families(fig: Figure, lang: str) -> str:
             size=size, review_cut=style.format_number(REVIEW_CUTS[0], lang, 1)
         ),
         subtitle_width=SHAP_SUBTITLE_WIDTHS[lang],
+        draw=framed,
     )
     px, py = fig.get_figwidth() * fig.dpi, fig.get_figheight() * fig.dpi
     left = x + w * SWARM_GUTTER
@@ -1377,6 +1384,40 @@ EN.update(
 )
 
 
+def write_web() -> None:
+    """Write the website's figures: each plot without its frame, and its caption.
+
+    The SVGs go in ``web/`` as ``<stem>_<lang>.svg``; ``web/figures.json`` records
+    each figure's title, subtitle, source and alt text in both languages. The
+    edition's own text (finding, limitation, tab labels) is in ``web/edition.json``,
+    which is written by hand.
+    """
+    style.register_fonts()
+    WEB.mkdir(exist_ok=True)
+    records = {}
+    with mpl.rc_context(style.RC_PARAMS):
+        for stem, draw in zip(
+            STEMS, (draw_rec_difference, draw_ladder, draw_shap_families), strict=True
+        ):
+            record: dict[str, dict[str, str]] = {
+                "title": {},
+                "subtitle": {},
+                "source": {},
+                "alt": {},
+            }
+            for lang in COPY:
+                fig = Figure(figsize=style.SOCIAL_SIZE, dpi=style.SOCIAL_DPI)
+                FigureCanvasAgg(fig)
+                record["alt"][lang] = draw(fig, lang, framed=False)
+                for field, text in fig.dataverso_caption.items():  # type: ignore[attr-defined]
+                    record[field][lang] = text
+                style.save_web(fig, WEB / f"{stem}_{lang}.svg", stem)
+            records[stem] = record
+    (WEB / "figures.json").write_text(
+        json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def main() -> None:
     """Render both language editions and write their data-driven alternative text."""
     style.register_fonts()
@@ -1398,4 +1439,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--web"]:
+        write_web()
+    else:
+        main()

@@ -1,6 +1,7 @@
 """Draw the bilingual departure clock, volume ring, and hourly lateness strip."""
 
 import json
+import sys
 from pathlib import Path
 from textwrap import fill
 from typing import cast
@@ -136,6 +137,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 PROCESSED_DIR = PROJECT_DIR / "data" / "processed"
 RESULTS_DIR = PROJECT_DIR / "results"
 FIGURES_DIR = PROJECT_DIR / "figures"
+WEB_DIR = PROJECT_DIR / "web"
 STEM = "01_delay_clock"
 SUBTITLE_WIDTH = 84
 # Portuguese runs 50 characters longer than English; per-language widths give both
@@ -171,8 +173,13 @@ def _delay_radius(minutes: NDArray[np.float64]) -> NDArray[np.float64]:
     return BASE_RADIUS + np.arcsinh(minutes / DELAY_SCALE)
 
 
-def main() -> None:
-    """Render both PNGs and write their alt text."""
+def main(*, web: bool = False) -> None:
+    """Render both PNGs and write their alt text.
+
+    With ``web=True`` the plot is drawn without its frame and saved as an SVG in
+    ``web/``, and ``web/figures.json`` records its title, subtitle, source and alt
+    text in both languages; the PNGs and the alt-text file are left alone.
+    """
     manifest = json.loads((PROCESSED_DIR / "manifest.json").read_text("utf-8"))
     departures = pd.read_parquet(
         PROCESSED_DIR / "departures.parquet",
@@ -256,7 +263,14 @@ def main() -> None:
 
     style.register_fonts()
     FIGURES_DIR.mkdir(exist_ok=True)
+    WEB_DIR.mkdir(exist_ok=True)
     alt_text = []
+    record: dict[str, dict[str, str]] = {
+        "title": {},
+        "subtitle": {},
+        "source": {},
+        "alt": {},
+    }
     with mpl.rc_context(style.RC_PARAMS):
         for lang, strings, heading in (
             ("pt", PT, "Português (Brasil)"),
@@ -310,6 +324,7 @@ def main() -> None:
                 subtitle=fill(copy["subtitle"], width=SUBTITLE_WIDTH),
                 source=copy["source"],
                 note=fill(copy["note"], width=NOTE_WIDTH[lang]),
+                draw=not web,
             )
             height_points = 72 * fig.get_figheight()
             px_per_point = fig.dpi / 72
@@ -682,11 +697,29 @@ def main() -> None:
             trend.spines["bottom"].set_color(style.AXIS)
             trend.spines["bottom"].set_linewidth(0.65)
 
-            fig.savefig(FIGURES_DIR / f"{STEM}_{lang}.png")
             alt_text.append(f"## {heading}\n\n{copy['alt']}\n")
+            if not web:
+                fig.savefig(FIGURES_DIR / f"{STEM}_{lang}.png")
+                continue
+            for field, text in fig.dataverso_caption.items():  # type: ignore[attr-defined]
+                record[field][lang] = text
+            record["alt"][lang] = " ".join(copy["alt"].split())
+            style.save_web(fig, WEB_DIR / f"{STEM}_{lang}.svg", STEM)
 
-    (FIGURES_DIR / f"{STEM}_alt.md").write_text("\n".join(alt_text), encoding="utf-8")
+    if web:
+        records = {
+            STEM: {
+                field: dict(sorted(texts.items())) for field, texts in record.items()
+            }
+        }
+        (WEB_DIR / "figures.json").write_text(
+            json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+    else:
+        (FIGURES_DIR / f"{STEM}_alt.md").write_text(
+            "\n".join(alt_text), encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":
-    main()
+    main(web=sys.argv[1:] == ["--web"])

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import matplotlib as mpl
 from matplotlib import RcParams, font_manager
 from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties
@@ -89,20 +90,56 @@ def _text_height(text: str, size: float, spacing: float) -> float:
 
 
 def frame(
-    fig: Figure, *, title: str, subtitle: str, source: str, note: str
+    fig: Figure,
+    *,
+    title: str,
+    subtitle: str,
+    source: str,
+    note: str,
+    draw: bool = True,
 ) -> tuple[float, float, float, float]:
     """Draw the header and footer and return the central plot rectangle.
+
+    With ``draw=False`` nothing is drawn, but the rectangle is the same, so the plot
+    keeps its published layout; the web export uses this. Either way the caption is
+    recorded on the figure as ``fig.dataverso_caption`` (title, subtitle and source,
+    with line breaks collapsed), for the web export to write out.
 
     Returns
     -------
     tuple of float
         Left, bottom, width and height in figure coordinates.
     """
+    fig.dataverso_caption = {  # type: ignore[attr-defined]
+        "title": " ".join(title.split()),
+        "subtitle": " ".join(subtitle.split()),
+        "source": " ".join(source.split()),
+    }
     width = fig.get_figwidth() * 72
     height = fig.get_figheight() * 72
     left = MARGIN / width
     right = 1 - left
     y = height - MARGIN
+    if not draw:
+        plot_top = (
+            y
+            - ACCENT_BAR_HEIGHT
+            - ACCENT_BAR_GAP
+            - _text_height(title, TITLE_SIZE, TITLE_SPACING)
+            - TITLE_GAP
+            - _text_height(subtitle, SUBTITLE_SIZE, SUBTITLE_SPACING)
+            - HEADER_GAP
+        )
+        footer_top = FOOTER_BOTTOM + _text_height(
+            f"{source}\n{note}", NOTE_SIZE, NOTE_SPACING
+        )
+        plot_bottom = footer_top + FOOTER_RULE_GAP + FOOTER_GAP
+        return (
+            left,
+            plot_bottom / height,
+            right - left,
+            (plot_top - plot_bottom) / height,
+        )
     fig.add_artist(
         Rectangle(
             (left, (y - ACCENT_BAR_HEIGHT) / height),
@@ -172,6 +209,23 @@ def frame(
     )
     plot_bottom = footer_top + FOOTER_RULE_GAP + FOOTER_GAP
     return left, plot_bottom / height, right - left, (plot_top - plot_bottom) / height
+
+
+def save_web(fig: Figure, path: Path, salt: str) -> None:
+    """Save a frameless figure as the SVG the website shows.
+
+    Text is converted to outlines and element ids are derived from ``salt``, so the
+    file is the same on every run; the margin is trimmed to the drawing.
+    """
+    with mpl.rc_context({"svg.fonttype": "path", "svg.hashsalt": salt}):
+        fig.savefig(
+            path,
+            format="svg",
+            bbox_inches="tight",
+            pad_inches=0.08,
+            facecolor=PAPER,
+            metadata={"Date": None},
+        )
 
 
 def format_number(value: float, lang: str, decimals: int) -> str:

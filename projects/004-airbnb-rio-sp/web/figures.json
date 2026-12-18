@@ -1,0 +1,56 @@
+{
+  "01_rec_difference": {
+    "title": {
+      "pt": "Nas curvas REC, o LightGBM só supera com clareza a ridge dentro da mesma cidade",
+      "en": "On REC curves, LightGBM clearly beats ridge only within the same city"
+    },
+    "subtitle": {
+      "pt": "Diferença entre as curvas REC do LightGBM e da regressão ridge: anúncios a mais, de cada 100, com erro percentual absoluto até cada margem, com intervalos simultâneos",
+      "en": "Difference between the REC curves of LightGBM and ridge regression: extra listings, out of 100, with absolute percentage error up to each margin, with simultaneous intervals"
+    },
+    "source": {
+      "pt": "Fonte: Inside Airbnb (CC BY 4.0), dados coletados em setembro de 2026.",
+      "en": "Source: Inside Airbnb (CC BY 4.0), September 2026 snapshots."
+    },
+    "alt": {
+      "pt": "Quatro painéis com a diferença entre as curvas REC do LightGBM e da regressão ridge. Linhas: Rio de Janeiro acima e São Paulo abaixo. Colunas: anúncio novo à esquerda e outra cidade à direita. O eixo horizontal mostra a margem de erro na diária prevista; o vertical, a diferença por 100 anúncios. A linha é roxa quando a diferença favorece o LightGBM e ocre quando favorece a regressão ridge. As três faixas mostram os intervalos simultâneos de 95%, 80% e 50%. O ponto e a guia pontilhada marcam 20%; o número no canto mostra a diferença arredondada, e a cor identifica o modelo à frente. Nessa margem, as diferenças com intervalos de 95% são +9,5 [+6,6; +12,5] e −2,5 [−10,0; +5,0] no Rio, e +13,4 [+10,5; +16,3] e −3,9 [−7,9; 0,0] em São Paulo, por anúncio novo e outra cidade, respectivamente.",
+      "en": "Four panels show the difference between the LightGBM and ridge regression REC curves. Rows show Rio de Janeiro above and São Paulo below. Columns show new listing on the left and other city on the right. The horizontal axis is the error margin on the predicted price; the vertical axis is the difference per 100 listings. The line is purple where LightGBM leads and ochre where ridge leads. The bands show 95%, 80% and 50% simultaneous intervals. The dot and dotted guide mark 20%; the number in the corner gives the rounded difference, and its colour identifies the leading model. At this margin, the differences with 95% intervals are +9.5 [+6.6; +12.5] and −2.5 [−10.0; +5.0] in Rio, and +13.4 [+10.5; +16.3] and −3.9 [−7.9; 0.0] in São Paulo, for new listing and other city, respectively."
+    }
+  },
+  "02_ladder": {
+    "title": {
+      "pt": "Na troca de cidade, o LightGBM subestima as diárias do Rio e superestima as de São Paulo",
+      "en": "Across cities, LightGBM underestimates Rio's prices and overestimates São Paulo's"
+    },
+    "subtitle": {
+      "pt": "Diária prevista pelo LightGBM dividida pela anunciada, na validação cruzada por anúncio, anfitrião e bairro e na transferência entre cidades. Cada ponto: 2% dos anúncios",
+      "en": "Price predicted by LightGBM divided by the listed price, under cross-validation by listing, host and neighbourhood and in transfer between cities. Each dot: 2% of listings"
+    },
+    "source": {
+      "pt": "Fonte: Inside Airbnb (CC BY 4.0), dados coletados em setembro de 2026.",
+      "en": "Source: Inside Airbnb (CC BY 4.0), September 2026 snapshots."
+    },
+    "alt": {
+      "pt": "Gráfico de pontos quantílicos da razão entre a diária prevista pelo LightGBM e a anunciada. No eixo vertical, em escala logarítmica, ×1 marca a diária anunciada. As colunas mostram anúncio novo, anfitrião novo, bairro novo e outra cidade, com Rio de Janeiro em laranja à esquerda e São Paulo em azul à direita. Cada pilha tem 50 pontos, com 2% dos anúncios por ponto, e o contorno mostra a densidade. Os traços marcam a metade e os 80% centrais; o círculo marca a mediana. Na ordem das colunas, o erro percentual absoluto mediano é 23,1%, 24,7%, 27,9%, 32,8% no Rio e 14,3%, 16,7%, 17,0%, 32,4% em São Paulo. Na transferência, a razão mediana é ×0,78 no Rio e ×1,24 em São Paulo.",
+      "en": "Quantile dotplot of LightGBM's predicted price divided by the listed price. The vertical axis is logarithmic, with ×1 marking the listed price. Columns show new listing, new host, new neighbourhood and other city, with Rio de Janeiro in orange on the left and São Paulo in blue on the right. Each stack has 50 dots representing 2% of listings each, and the outline shows the density. Bars mark the middle half and middle 80%; the circle marks the median. Across the columns, median absolute percentage errors are 23.1%, 24.7%, 27.9%, 32.8% in Rio and 14.3%, 16.7%, 17.0%, 32.4% in São Paulo. On transfer, the median ratio is ×0.78 in Rio and ×1.24 in São Paulo."
+    }
+  },
+  "03_shap_families": {
+    "title": {
+      "pt": "Nos valores SHAP, tamanho e tipo do imóvel pesam no Rio o dobro do que em São Paulo",
+      "en": "In SHAP values, size and property type weigh twice as much in Rio as in São Paulo"
+    },
+    "subtitle": {
+      "pt": "Contribuição SHAP (TreeSHAP) de cada grupo de variáveis à diária prevista pelo LightGBM, em 250 anúncios por cidade; quanto mais escuro o ponto, maior o valor da variável indicada",
+      "en": "SHAP contribution (TreeSHAP) of each feature group to the price predicted by LightGBM, for 250 listings per city; the darker the dot, the higher the listing's value on the variable shown"
+    },
+    "source": {
+      "pt": "Fonte: Inside Airbnb (CC BY 4.0), dados coletados em setembro de 2026.",
+      "en": "Source: Inside Airbnb (CC BY 4.0), September 2026 snapshots."
+    },
+    "alt": {
+      "pt": "Distribuições de contribuições SHAP por família de variáveis para 250 anúncios por cidade. No eixo horizontal logarítmico, os pontos mostram o fator da diária prevista e ×1 marca o valor de base. Na linha de cada família, os pontos laranja do Rio ficam acima da linha de base e os azuis de São Paulo abaixo. A altura das pilhas é ajustada por linha. Tons mais escuros indicam valores maiores da variável indicada à esquerda. À direita, os fatores correspondentes à contribuição absoluta média em todos os anúncios (Rio / São Paulo) são Tamanho e tipo ×1,39 / ×1,17; Comodidades ×1,16 / ×1,15; Avaliações ×1,17 / ×1,08; Vizinhança ×1,14 / ×1,05; Calendário ×1,07 / ×1,09; Anfitrião ×1,02 / ×1,02.",
+      "en": "Distributions of SHAP contributions by family for 250 listings per city. Dots show the predicted-price factor on the log horizontal axis, with ×1 marking the base value. Within each family row, orange Rio dots stack above the baseline and blue São Paulo dots below. Stack heights are adjusted within rows. Darker dots indicate higher values of the variable listed at left. The right column gives factors for the mean absolute contribution over all listings (Rio / São Paulo): Size and type ×1.39 / ×1.17; Amenities ×1.16 / ×1.15; Reviews ×1.17 / ×1.08; Nearby listings ×1.14 / ×1.05; Calendar ×1.07 / ×1.09; Host ×1.02 / ×1.02."
+    }
+  }
+}
