@@ -76,6 +76,12 @@ def test_text_is_complete_and_traceable(entry: Json) -> None:
     edition = _read(project / "web/edition.json")
     assert edition["edition"] == entry["edition"]
     assert "finding" not in edition
+    if "name" in edition:
+        names = edition["name"]
+        assert isinstance(names, dict) and set(names) == set(LANGS)
+        for lang, name in names.items():
+            assert isinstance(name, str) and name.strip(), f"name.{lang}"
+            assert not any(char.isnumeric() for char in name), f"name.{lang}"
     for field in ("title", "limit"):
         for lang in LANGS:
             assert edition[field][lang].strip(), f"{field}.{lang}"

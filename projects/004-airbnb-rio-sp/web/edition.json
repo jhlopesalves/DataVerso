@@ -4,6 +4,10 @@
     "en": "Airbnb nightly prices in Rio de Janeiro and São Paulo",
     "pt": "Diárias do Airbnb no Rio de Janeiro e em São Paulo"
   },
+  "name": {
+    "en": "The best model within each city loses when moved from Rio to São Paulo",
+    "pt": "O melhor modelo em cada cidade perde quando levado do Rio para São Paulo"
+  },
   "lead": {
     "en": "Within each city, LightGBM's median error is lower than ridge's: {r:rio_random_lgbm_mdape} against {r:rio_random_ridge_mdape} in Rio de Janeiro, {r:sp_random_lgbm_mdape} against {r:sp_random_ridge_mdape} in São Paulo. Trained in Rio and tested in São Paulo, ridge's is lower: {r:sp_transfer_ridge_mdape} against {r:sp_transfer_lgbm_mdape}.",
     "pt": "Dentro de cada cidade, o erro mediano do LightGBM é menor que o da ridge: {r:rio_random_lgbm_mdape} contra {r:rio_random_ridge_mdape} no Rio de Janeiro e {r:sp_random_lgbm_mdape} contra {r:sp_random_ridge_mdape} em São Paulo. Treinados no Rio e testados em São Paulo, a ridge erra menos: {r:sp_transfer_ridge_mdape} contra {r:sp_transfer_lgbm_mdape}."
