@@ -1,4 +1,4 @@
-"""Select the Airbnb results cited by the three figure findings."""
+"""Select the Airbnb results cited by the introduction and figure findings."""
 
 from math import exp
 from pathlib import Path
@@ -12,6 +12,31 @@ CITY_KEYS = {"rio": "rio-de-janeiro", "sp": "são-paulo"}
 def build_records(directory: Path) -> dict[str, Any]:
     """Read local SHAP magnitudes, transfer predictions and paired REC differences."""
     records = {}
+    # The ladder identifies the test city, including for cross-city transfer.
+    for train, test, rung in (("rio", "rio", 1), ("sp", "sp", 1), ("rio", "sp", 4)):
+        design = "random" if train == test else "transfer"
+        for model, name in (("lgbm", "LightGBM"), ("ridge", "ridge")):
+            row, source = csv_row(
+                directory / "ladder.csv",
+                city=CITY_KEYS[test],
+                model=model,
+                rung=rung,
+                metric="mdape",
+            )
+            records[f"{test}_{design}_{model}_mdape"] = record(
+                100 * float(row["estimate"]),
+                "percent",
+                1,
+                source,
+                lower=100 * float(row["lower"]),
+                upper=100 * float(row["upper"]),
+                quantity="median absolute percentage error",
+                model=name,
+                train=CITY_KEYS[train],
+                test=CITY_KEYS[test],
+                validation=design,
+            )
+
     other = {"rio": "sp", "sp": "rio"}
     for key, city in CITY_KEYS.items():
         row, source = csv_row(

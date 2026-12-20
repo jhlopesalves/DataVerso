@@ -10,6 +10,32 @@
       "unit": "percent",
       "upper": null
     },
+    "rio_random_lgbm_mdape": {
+      "decimals": 1,
+      "estimate": 23.147990929703425,
+      "lower": 21.492834741399385,
+      "model": "LightGBM",
+      "quantity": "median absolute percentage error",
+      "source": "results/ladder.csv, city=rio-de-janeiro; model=lgbm; rung=1; metric=mdape",
+      "test": "rio-de-janeiro",
+      "train": "rio-de-janeiro",
+      "unit": "percent",
+      "upper": 26.483658062843702,
+      "validation": "random"
+    },
+    "rio_random_ridge_mdape": {
+      "decimals": 1,
+      "estimate": 30.053813790560973,
+      "lower": 27.90445385661664,
+      "model": "ridge",
+      "quantity": "median absolute percentage error",
+      "source": "results/ladder.csv, city=rio-de-janeiro; model=ridge; rung=1; metric=mdape",
+      "test": "rio-de-janeiro",
+      "train": "rio-de-janeiro",
+      "unit": "percent",
+      "upper": 34.24314185164224,
+      "validation": "random"
+    },
     "rio_rec_new_listing_difference": {
       "baseline": "ridge",
       "decimals": 1,
@@ -53,6 +79,32 @@
       "upper": 0.9541990426562927,
       "validation": "transfer"
     },
+    "sp_random_lgbm_mdape": {
+      "decimals": 1,
+      "estimate": 14.300708167533877,
+      "lower": 13.406475342215488,
+      "model": "LightGBM",
+      "quantity": "median absolute percentage error",
+      "source": "results/ladder.csv, city=são-paulo; model=lgbm; rung=1; metric=mdape",
+      "test": "são-paulo",
+      "train": "são-paulo",
+      "unit": "percent",
+      "upper": 15.344708591127743,
+      "validation": "random"
+    },
+    "sp_random_ridge_mdape": {
+      "decimals": 1,
+      "estimate": 20.26806637478368,
+      "lower": 19.097442849006402,
+      "model": "ridge",
+      "quantity": "median absolute percentage error",
+      "source": "results/ladder.csv, city=são-paulo; model=ridge; rung=1; metric=mdape",
+      "test": "são-paulo",
+      "train": "são-paulo",
+      "unit": "percent",
+      "upper": 21.804192116845908,
+      "validation": "random"
+    },
     "sp_rec_new_listing_difference": {
       "baseline": "ridge",
       "decimals": 1,
@@ -83,6 +135,19 @@
       "unit": "factor",
       "upper": 1.2106078698178895
     },
+    "sp_transfer_lgbm_mdape": {
+      "decimals": 1,
+      "estimate": 32.428552945236724,
+      "lower": 28.946734742642082,
+      "model": "LightGBM",
+      "quantity": "median absolute percentage error",
+      "source": "results/ladder.csv, city=são-paulo; model=lgbm; rung=4; metric=mdape",
+      "test": "são-paulo",
+      "train": "rio-de-janeiro",
+      "unit": "percent",
+      "upper": 36.4565047193654,
+      "validation": "transfer"
+    },
     "sp_transfer_ratio": {
       "decimals": 2,
       "estimate": 1.2423638549113076,
@@ -94,6 +159,19 @@
       "train": "rio-de-janeiro",
       "unit": "factor",
       "upper": 1.3032947397677888,
+      "validation": "transfer"
+    },
+    "sp_transfer_ridge_mdape": {
+      "decimals": 1,
+      "estimate": 28.39642420484149,
+      "lower": 26.478206375687506,
+      "model": "ridge",
+      "quantity": "median absolute percentage error",
+      "source": "results/ladder.csv, city=são-paulo; model=ridge; rung=4; metric=mdape",
+      "test": "são-paulo",
+      "train": "rio-de-janeiro",
+      "unit": "percent",
+      "upper": 31.336949114676422,
       "validation": "transfer"
     }
   },

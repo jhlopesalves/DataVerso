@@ -65,7 +65,7 @@
       "upper": null
     },
     "map_top_band_edge": {
-      "decimals": 0,
+      "decimals": -2,
       "estimate": 4986.204000000002,
       "lower": null,
       "population": "geocoded apartment sales in Belo Horizonte",

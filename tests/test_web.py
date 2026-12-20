@@ -105,7 +105,7 @@ def test_results_are_regenerable_and_findings_resolve(
         assert re.fullmatch(r"[a-z][a-z0-9_]*", key)
         assert fields["quantity"].strip()
         assert fields["unit"] in UNITS
-        assert type(fields["decimals"]) is int and 0 <= fields["decimals"] <= 12
+        assert type(fields["decimals"]) is int and -6 <= fields["decimals"] <= 12
         estimate, lower, upper = (
             fields[name] for name in ("estimate", "lower", "upper")
         )
@@ -122,12 +122,17 @@ def test_results_are_regenerable_and_findings_resolve(
 
     seen = set()
     for figure in edition["figures"]:
-        assert set(figure["finding"]) == set(LANGS)
         if "limit" in figure:
             assert set(figure["limit"]) == set(LANGS)
             assert all(figure["limit"][lang].strip() for lang in LANGS)
-        for lang, finding in figure["finding"].items():
-            label = (edition["edition"], figure["stem"], lang)
+
+    texts = [(figure["stem"], figure["finding"]) for figure in edition["figures"]]
+    if "lead" in edition:
+        texts.append(("lead", edition["lead"]))
+    for stem, translations in texts:
+        assert isinstance(translations, dict) and set(translations) == set(LANGS)
+        for lang, finding in translations.items():
+            label = (edition["edition"], stem, lang)
             assert finding.strip(), label
             for identifier, field in REFERENCE.findall(finding):
                 assert identifier in records, (label, identifier)
