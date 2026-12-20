@@ -101,8 +101,8 @@
       "pt": "Declarações se agrupam em números redondos"
     },
     "subtitle": {
-      "en": "Houses and apartments in Belo Horizonte, {BUNCH_YEARS[0]}–{BUNCH_YEARS[1]}. From R$55,000 to under R$1,045,000, {exact_share:.0%} of declared values are exact multiples of R$50,000.",
-      "pt": "Casas e apartamentos em Belo Horizonte, {BUNCH_YEARS[0]}–{BUNCH_YEARS[1]}. Dos valores declarados de 55 mil a menos de 1,045 milhão de reais, {exact_share:.0%} são múltiplos exatos de R$ 50 mil."
+      "en": "Houses and apartments in Belo Horizonte, 2023–2025. From R$ 55,000 to under R$ 1,045,000, {r:exact_round_price_share} of declared values are exact multiples of R$ 50,000.",
+      "pt": "Casas e apartamentos em Belo Horizonte, 2023–2025. Dos valores declarados de 55 mil a menos de 1,045 milhão de reais, {r:exact_round_price_share} são múltiplos exatos de R$ 50 mil."
     },
     "source": {
       "en": "Belo Horizonte City Hall (ITBI), via pracadata/brazil-itbi.",
