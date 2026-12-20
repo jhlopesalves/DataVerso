@@ -17,8 +17,8 @@
         "pt": "Mapa de preços"
       },
       "finding": {
-        "en": "Among apartments sold in 2023, the street faces in the highest band, starting at about {r:map_top_band_edge} per m² in median declared value, sit mainly in Centro-Sul, in neighbourhoods such as Lourdes, Savassi and Belvedere, with a second cluster in Buritis.",
-        "pt": "Entre os apartamentos vendidos em 2023, as faces de quadra na faixa mais alta, que começa em cerca de {r:map_top_band_edge} por m² de valor declarado mediano, ficam sobretudo no Centro-Sul, em bairros como Lourdes, Savassi e Belvedere, e no Buritis."
+        "en": "Among apartments sold in 2023, the street faces in the highest band, from about {r:map_top_band_edge} per m² in median declared value, sit mainly in Centro-Sul, in neighbourhoods such as Lourdes, Savassi and Belvedere, with a second cluster in Buritis.",
+        "pt": "Entre os apartamentos vendidos em 2023, as faces de quadra na faixa mais alta, a partir de cerca de {r:map_top_band_edge} por m² de valor declarado mediano, ficam sobretudo no Centro-Sul, em bairros como Lourdes, Savassi e Belvedere, e no Buritis."
       }
     },
     {

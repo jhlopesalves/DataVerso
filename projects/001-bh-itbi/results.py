@@ -17,7 +17,7 @@ def build_records(directory: Path) -> dict[str, Any]:
         "map_top_band_edge": record(
             values["map"]["upper_quintile_edge"],
             "brl_per_m2",
-            0,
+            -2,
             f"{name}, map.upper_quintile_edge",
             quantity="80th percentile of declared price per square metre",
             population="geocoded apartment sales in Belo Horizonte",
