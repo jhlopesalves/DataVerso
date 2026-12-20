@@ -13,6 +13,7 @@ import importlib
 import json
 import math
 import re
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, cast
 
@@ -31,6 +32,8 @@ def _read(path: Path) -> Json:
 
 
 REFERENCE = re.compile(r"\{r:([a-z][a-z0-9_]*)(?::(lower|upper))?\}")
+PLACEHOLDER = re.compile(r"\{[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?(![rsa])?(:[^{}]*)?\}")
+UNSPACED_BRL = re.compile(r"R\$\d")
 LITERAL_RESULT = re.compile(r"\d+[.,]\d+|\d\s*%|(?<![\w.])[+−-]\s*\d")
 # index_points is a level relative to the index base year, not a difference.
 UNITS = {
@@ -93,6 +96,37 @@ def test_text_is_complete_and_traceable(entry: Json) -> None:
     assert titles[entry["edition"]] == edition["title"]["en"]
 
 
+def _text_fields(value: object, path: str) -> Iterator[tuple[str, str]]:
+    """Keep the full field path, including the language, in test failures."""
+    if isinstance(value, str):
+        yield path, value
+    elif isinstance(value, dict):
+        for key, child in value.items():
+            yield from _text_fields(child, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            yield from _text_fields(child, f"{path}[{index}]")
+
+
+@pytest.mark.parametrize("filename", ["edition.json", "figures.json"])
+def test_web_text_is_formatted(entry: Json, filename: str) -> None:
+    """Only local result references may remain as placeholders in web text."""
+    web = ROOT / entry["dir"] / "web"
+    records = _read(web / "results.json")["records"]
+    for path, text in _text_fields(_read(web / filename), filename):
+        label = (entry["edition"], path)
+        for match in PLACEHOLDER.finditer(text):
+            reference = REFERENCE.fullmatch(match.group())
+            assert reference, (label, match.group())
+            identifier, field = reference.groups()
+            assert identifier in records, (label, identifier)
+            assert records[identifier][field or "estimate"] is not None, (
+                label,
+                match.group(),
+            )
+        assert not UNSPACED_BRL.search(text), (label, text)
+
+
 def test_results_are_regenerable_and_findings_resolve(
     entry: Json, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -112,9 +146,7 @@ def test_results_are_regenerable_and_findings_resolve(
         assert fields["quantity"].strip()
         assert fields["unit"] in UNITS
         assert type(fields["decimals"]) is int and -6 <= fields["decimals"] <= 12
-        estimate, lower, upper = (
-            fields[name] for name in ("estimate", "lower", "upper")
-        )
+        estimate, lower, upper = (fields[name] for name in ("estimate", "lower", "upper"))
         assert type(estimate) in (int, float) and math.isfinite(estimate)
         assert (lower is None) == (upper is None)
         if lower is not None:
