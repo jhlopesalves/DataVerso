@@ -1,0 +1,106 @@
+{
+  "edition": "001",
+  "records": {
+    "adjusted_tax_base_index_2022": {
+      "base_year": 2016,
+      "decimals": 0,
+      "estimate": 86.96065658876869,
+      "lower": null,
+      "quantity": "hedonic index of the real ITBI tax base per square metre",
+      "source": "results/figure_statistics.json, index.2022",
+      "unit": "index_points",
+      "upper": null,
+      "year": 2022
+    },
+    "adjusted_tax_base_index_2025": {
+      "base_year": 2016,
+      "decimals": 0,
+      "estimate": 97.90621973452883,
+      "lower": 95.75114161382807,
+      "quantity": "hedonic index of the real ITBI tax base per square metre",
+      "source": "results/figure_statistics.json, index.2025",
+      "unit": "index_points",
+      "upper": 100.10980236001194,
+      "year": 2025
+    },
+    "distance_median_relative_difference": {
+      "band_km": [
+        1,
+        2
+      ],
+      "decimals": 0,
+      "estimate": 40.022392232945414,
+      "lower": null,
+      "period": [
+        2022,
+        2025
+      ],
+      "population": "geocoded apartment sales in Belo Horizonte",
+      "quantity": "relative difference in median real declared price per m²",
+      "reference_band_km": [
+        0,
+        1
+      ],
+      "source": "results/figure_statistics.json, distance.relative_difference",
+      "unit": "percent",
+      "upper": null
+    },
+    "exact_round_price_share": {
+      "decimals": 0,
+      "estimate": 22.072296612063187,
+      "lower": null,
+      "period": [
+        2023,
+        2025
+      ],
+      "quantity": "share of exact multiples of the round price step",
+      "range_brl": [
+        55000,
+        1045000
+      ],
+      "range_upper_inclusive": false,
+      "source": "results/figure_statistics.json, bunching.exact_share",
+      "step_brl": 50000,
+      "unit": "percent",
+      "upper": null
+    },
+    "map_top_band_edge": {
+      "decimals": 0,
+      "estimate": 4986.204000000002,
+      "lower": null,
+      "population": "geocoded apartment sales in Belo Horizonte",
+      "quantity": "80th percentile of declared price per square metre",
+      "source": "results/figure_statistics.json, map.upper_quintile_edge",
+      "unit": "brl_per_m2",
+      "upper": null,
+      "year": 2023
+    },
+    "raw_tax_base_index_2025": {
+      "base_year": 2016,
+      "decimals": 0,
+      "estimate": 93.51771545700524,
+      "lower": null,
+      "quantity": "indexed geometric mean of the real ITBI tax base per m²",
+      "source": "results/figure_statistics.json, index.2025_raw_average",
+      "unit": "index_points",
+      "upper": null,
+      "year": 2025
+    },
+    "round_million_bin_factor": {
+      "bin_centre_brl": 1000000,
+      "bin_width_brl": 10000,
+      "decimals": 0,
+      "estimate": 4.012325647170876,
+      "lower": null,
+      "period": [
+        2023,
+        2025
+      ],
+      "quantity": "ratio of observed to fitted sales counts",
+      "source": "results/figure_statistics.json, bunching.factor_1m",
+      "unit": "factor",
+      "upper": null
+    }
+  },
+  "schema": 1
+}

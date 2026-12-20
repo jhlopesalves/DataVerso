@@ -199,6 +199,10 @@ PT = {
         "Nos valores SHAP, tamanho e tipo do imóvel\npesam no Rio {ratio} do que em "
         "São Paulo"
     ),
+    "shap_web_title": (
+        "Tamanho e tipo do imóvel: fatores SHAP de \u00d7{rio} no Rio e "
+        "\u00d7{sp} em São Paulo"
+    ),
     "double": "o dobro",
     "more_than_double": "mais que o dobro",
     "shap_subtitle": (
@@ -297,6 +301,10 @@ EN = {
     "rec_callout": "difference at the {margin} margin",
     "shap_title": (
         "In SHAP values, size and property type weigh\n{ratio} in Rio as in São Paulo"
+    ),
+    "shap_web_title": (
+        "Size and property type: SHAP factors of \u00d7{rio} in Rio and "
+        "\u00d7{sp} in São Paulo"
     ),
     "double": "twice as much",
     "more_than_double": "more than twice as much",
@@ -1121,6 +1129,14 @@ def draw_shap_families(fig: Figure, lang: str, *, framed: bool = True) -> str:
         subtitle_width=SHAP_SUBTITLE_WIDTHS[lang],
         draw=framed,
     )
+    if not framed:
+        # The original title determines the plot box even when it is not drawn.
+        # Change only the separate caption, not the published plot geometry.
+        caption = fig.dataverso_caption  # type: ignore[attr-defined]
+        caption["title"] = copy["shap_web_title"].format(
+            rio=style.format_number(float(np.exp(rio)), lang, 2),
+            sp=style.format_number(float(np.exp(sp)), lang, 2),
+        )
     px, py = fig.get_figwidth() * fig.dpi, fig.get_figheight() * fig.dpi
     left = x + w * SWARM_GUTTER
     bottom = y + h * SWARM_FOOT

@@ -4,10 +4,6 @@
     "en": "Airbnb nightly prices in Rio de Janeiro and São Paulo",
     "pt": "Diárias do Airbnb no Rio de Janeiro e em São Paulo"
   },
-  "finding": {
-    "en": "Within each city, LightGBM's median absolute percentage error is lower than ridge's: 23.1% against 30.1% in Rio de Janeiro and 14.3% against 20.3% in São Paulo. Trained in Rio and tested in São Paulo, ridge's is lower (28.4% against 32.4%), although LightGBM still ranks the listings better (Spearman correlation 0.62 against 0.58).",
-    "pt": "Dentro de cada cidade, o erro percentual absoluto mediano do LightGBM é menor que o da ridge: 23,1% contra 30,1% no Rio de Janeiro e 14,3% contra 20,3% em São Paulo. Quando os modelos são treinados no Rio e testados em São Paulo, a ridge erra menos (28,4% contra 32,4%), embora o LightGBM ainda ordene melhor os anúncios (correlação de Spearman de 0,62 contra 0,58)."
-  },
   "limit": {
     "en": "The listings record asking prices, not booked prices, in one snapshot per city.",
     "pt": "Os anúncios registram a diária pedida, não a reservada, em uma única coleta por cidade."
@@ -19,6 +15,14 @@
       "label": {
         "en": "SHAP families",
         "pt": "Famílias SHAP"
+      },
+      "finding": {
+        "en": "Size and property type had the largest mean absolute SHAP contribution in both cities. On the scale shown, that contribution corresponds to a factor of ×{r:rio_structure_shap_factor} in Rio de Janeiro and ×{r:sp_structure_shap_factor} in São Paulo.",
+        "pt": "O tamanho e o tipo do imóvel tiveram a maior contribuição SHAP absoluta média nas duas cidades. Na escala do gráfico, essa contribuição corresponde a um fator de ×{r:rio_structure_shap_factor} no Rio de Janeiro e ×{r:sp_structure_shap_factor} em São Paulo."
+      },
+      "limit": {
+        "en": "These are model attributions, not estimates of what changing a property would do to its price.",
+        "pt": "São atribuições do modelo, não estimativas do efeito de alterar o imóvel sobre o preço."
       }
     },
     {
@@ -26,6 +30,10 @@
       "label": {
         "en": "Validation ladder",
         "pt": "Escada de validação"
+      },
+      "finding": {
+        "en": "When LightGBM was trained in the other city, the median ratio of predicted price to asking price was ×{r:rio_transfer_ratio} in Rio de Janeiro and ×{r:sp_transfer_ratio} in São Paulo.",
+        "pt": "Quando o LightGBM foi treinado na outra cidade, a mediana da razão entre o preço previsto e a diária pedida foi de ×{r:rio_transfer_ratio} no Rio de Janeiro e ×{r:sp_transfer_ratio} em São Paulo."
       }
     },
     {
@@ -33,6 +41,10 @@
       "label": {
         "en": "Ridge vs LightGBM",
         "pt": "Ridge vs LightGBM"
+      },
+      "finding": {
+        "en": "At the {r:rec_error_margin} error margin, LightGBM put more predictions within the margin than ridge for new listings: {r:rio_rec_new_listing_difference} in Rio de Janeiro and {r:sp_rec_new_listing_difference} in São Paulo. When trained in the other city, the intervals at that margin include zero in both cities.",
+        "pt": "Na margem de erro de {r:rec_error_margin}, o LightGBM colocou mais previsões dentro da margem do que a ridge no teste com anúncios novos: {r:rio_rec_new_listing_difference} no Rio de Janeiro e {r:sp_rec_new_listing_difference} em São Paulo. No treino com dados da outra cidade, os intervalos nessa margem incluem zero nas duas cidades."
       }
     }
   ]

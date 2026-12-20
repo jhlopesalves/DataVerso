@@ -4,10 +4,6 @@
     "en": "When Brazilian flights leave late",
     "pt": "Quando os voos brasileiros saem atrasados"
   },
-  "finding": {
-    "en": "In 2025, the share of domestic departures leaving more than 15 minutes late rose from 4.5% for flights scheduled at 05:00–06:00 to 22.8% at 22:00–23:00. Adjusted for airport, airline, month and weekday, the rise through the day remains, and the 22:00 peak falls to 20.1%.",
-    "pt": "Em 2025, a parcela de voos domésticos que saíram com mais de 15 minutos de atraso subiu de 4,5%, entre os previstos das 5h às 6h, para 22,8%, entre os previstos das 22h às 23h. Com ajuste por aeroporto, companhia aérea, mês e dia da semana, a alta ao longo do dia se mantém, e o pico das 22h cai para 20,1%."
-  },
   "limit": {
     "en": "The records say when flights leave late, not why: ANAC's justification code is N/A in every 2025 row.",
     "pt": "Os registros mostram quando os voos atrasam, não por quê: o código de justificativa da ANAC é N/A em todas as linhas de 2025."
@@ -15,7 +11,11 @@
   "post": "https://www.linkedin.com/posts/jhlopesalves_sextadedados-ciaeanciadedados-estataedstica-share-7534738786161889280-Hwff/",
   "figures": [
     {
-      "stem": "01_delay_clock"
+      "stem": "01_delay_clock",
+      "finding": {
+        "en": "In 2025, the share of domestic departures leaving more than 15 minutes late rose from {r:observed_late_hour_05} for flights scheduled at 05:00–06:00 to {r:observed_late_hour_22} at 22:00–23:00. Adjusted for airport, airline, month and weekday, the rise through the day remains, and the 22:00 peak falls to {r:adjusted_late_hour_22}.",
+        "pt": "Em 2025, a parcela de voos domésticos que saíram com mais de 15 minutos de atraso subiu de {r:observed_late_hour_05}, entre os previstos das 5h às 6h, para {r:observed_late_hour_22}, entre os previstos das 22h às 23h. Com ajuste por aeroporto, companhia aérea, mês e dia da semana, a alta ao longo do dia se mantém, e o pico das 22h cai para {r:adjusted_late_hour_22}."
+      }
     }
   ]
 }

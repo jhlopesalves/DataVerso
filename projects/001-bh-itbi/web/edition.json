@@ -4,10 +4,6 @@
     "en": "Belo Horizonte property transactions",
     "pt": "Transações imobiliárias em Belo Horizonte"
   },
-  "finding": {
-    "en": "Among apartments sold in 2023, the street faces with a median declared value of R$ 5,000 per m² or more sit mainly in Centro-Sul, in neighbourhoods such as Lourdes, Savassi and Belvedere, with a second cluster in Buritis.",
-    "pt": "Entre os apartamentos vendidos em 2023, as faces de quadra com mediana do valor declarado a partir de R$ 5 mil por m² ficam sobretudo no Centro-Sul, em bairros como Lourdes, Savassi e Belvedere, e no Buritis."
-  },
   "limit": {
     "en": "Declared values and ITBI tax bases are tax records, not observed market prices.",
     "pt": "Valores declarados e bases de cálculo do ITBI são registros fiscais, não preços de mercado observados."
@@ -19,6 +15,10 @@
       "label": {
         "en": "Price map",
         "pt": "Mapa de preços"
+      },
+      "finding": {
+        "en": "Among apartments sold in 2023, the street faces in the highest band, starting at about {r:map_top_band_edge} per m² in median declared value, sit mainly in Centro-Sul, in neighbourhoods such as Lourdes, Savassi and Belvedere, with a second cluster in Buritis.",
+        "pt": "Entre os apartamentos vendidos em 2023, as faces de quadra na faixa mais alta, que começa em cerca de {r:map_top_band_edge} por m² de valor declarado mediano, ficam sobretudo no Centro-Sul, em bairros como Lourdes, Savassi e Belvedere, e no Buritis."
       }
     },
     {
@@ -26,6 +26,10 @@
       "label": {
         "en": "Distance",
         "pt": "Distância"
+      },
+      "finding": {
+        "en": "The median declared price per m² was highest between 1 and 2 km from Praça Sete in all three periods. In 2022–2025, it was {r:distance_median_relative_difference} higher there than within the first kilometre.",
+        "pt": "A mediana do valor declarado por m² foi mais alta entre 1 e 2 km da Praça Sete nos três períodos. Em 2022–2025, foi {r:distance_median_relative_difference} maior nessa faixa do que no primeiro quilômetro."
       }
     },
     {
@@ -33,6 +37,10 @@
       "label": {
         "en": "Price index",
         "pt": "Índice de preços"
+      },
+      "finding": {
+        "en": "The adjusted ITBI tax base index fell to {r:adjusted_tax_base_index_2022} in 2022 and recovered to {r:adjusted_tax_base_index_2025} in 2025. The raw geometric mean ended at {r:raw_tax_base_index_2025}.",
+        "pt": "O índice ajustado da base de cálculo do ITBI caiu para {r:adjusted_tax_base_index_2022} em 2022 e voltou a {r:adjusted_tax_base_index_2025} em 2025. A média geométrica bruta terminou em {r:raw_tax_base_index_2025}."
       }
     },
     {
@@ -40,6 +48,10 @@
       "label": {
         "en": "Round numbers",
         "pt": "Números redondos"
+      },
+      "finding": {
+        "en": "From 2023 to 2025, {r:exact_round_price_share} of declared values in the plotted range were exact multiples of R$ 50,000. In the bin centred on R$ 1 million, about {r:round_million_bin_factor} times as many sales were recorded as the fitted curve predicted.",
+        "pt": "De 2023 a 2025, {r:exact_round_price_share} dos valores declarados na faixa do gráfico eram múltiplos exatos de R$ 50 mil. Na faixa centrada em R$ 1 milhão, houve cerca de {r:round_million_bin_factor} vezes o número de vendas previsto pela curva ajustada."
       }
     }
   ]

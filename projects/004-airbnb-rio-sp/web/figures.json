@@ -37,8 +37,8 @@
   },
   "03_shap_families": {
     "title": {
-      "pt": "Nos valores SHAP, tamanho e tipo do imóvel pesam no Rio o dobro do que em São Paulo",
-      "en": "In SHAP values, size and property type weigh twice as much in Rio as in São Paulo"
+      "pt": "Tamanho e tipo do imóvel: fatores SHAP de ×1,39 no Rio e ×1,17 em São Paulo",
+      "en": "Size and property type: SHAP factors of ×1.39 in Rio and ×1.17 in São Paulo"
     },
     "subtitle": {
       "pt": "Contribuição SHAP (TreeSHAP) de cada grupo de variáveis à diária prevista pelo LightGBM, em 250 anúncios por cidade; quanto mais escuro o ponto, maior o valor da variável indicada",
