@@ -1,0 +1,48 @@
+{
+  "edition": "003",
+  "records": {
+    "adjusted_late_hour_22": {
+      "adjusted_for": [
+        "origin airport",
+        "airline",
+        "month",
+        "weekday"
+      ],
+      "decimals": 1,
+      "estimate": 20.096422983338893,
+      "lower": 19.27854566856476,
+      "quantity": "adjusted share of domestic departures more than 15 minutes late",
+      "scheduled_hour": 22,
+      "source": "results/adjusted_share_by_hour.parquet, hour=22",
+      "time_zone": "America/Sao_Paulo",
+      "unit": "percent",
+      "upper": 21.01802694365355,
+      "year": 2025
+    },
+    "observed_late_hour_05": {
+      "decimals": 1,
+      "estimate": 4.492065961418793,
+      "lower": 4.113436516358089,
+      "quantity": "observed share of domestic departures more than 15 minutes late",
+      "scheduled_hour": 5,
+      "source": "results/share_late_by_hour.parquet, hour=5",
+      "time_zone": "America/Sao_Paulo",
+      "unit": "percent",
+      "upper": 4.838180890177297,
+      "year": 2025
+    },
+    "observed_late_hour_22": {
+      "decimals": 1,
+      "estimate": 22.838714544357273,
+      "lower": 21.642008088427875,
+      "quantity": "observed share of domestic departures more than 15 minutes late",
+      "scheduled_hour": 22,
+      "source": "results/share_late_by_hour.parquet, hour=22",
+      "time_zone": "America/Sao_Paulo",
+      "unit": "percent",
+      "upper": 24.063411542167252,
+      "year": 2025
+    }
+  },
+  "schema": 1
+}

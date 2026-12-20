@@ -4,10 +4,6 @@
     "en": "Brazilian first names in Censo 2022",
     "pt": "Prenomes brasileiros no Censo 2022"
   },
-  "finding": {
-    "en": "Names with k, w or y, th, a doubled consonant, or ending in -son or -ton went from 4% of people born in the 1950s to 20% of those born in the 2000s. The fashions divide by sex: -son reached 9% of men's names in the 1980s, and doubled consonants 9% of women's names in the 2010s.",
-    "pt": "Nomes com k, w ou y, th, consoante dobrada ou terminação -son e -ton passaram de 4% dos nascidos nos anos 1950 para 20% dos nascidos nos anos 2000. Essas modas se dividem por sexo: -son chegou a 9% dos nomes masculinos nos anos 1980, e as consoantes dobradas, a 9% dos femininos nos anos 2010."
-  },
   "limit": {
     "en": "IBGE counts only the first word of a name, so Maria Eduarda counts as Maria, and the decades describe people alive in 2022, not births.",
     "pt": "O IBGE conta só a primeira palavra do nome, então Maria Eduarda entra como Maria; e as décadas descrevem pessoas vivas em 2022, não nascimentos."
@@ -19,6 +15,10 @@
       "label": {
         "en": "Spelling",
         "pt": "Grafia"
+      },
+      "finding": {
+        "en": "Names with k, w or y, th, a doubled consonant, or ending in -son or -ton went from {r:spelling_any_feature_1950_all} of people born in the 1950s to {r:spelling_any_feature_2000_all} of those born in the 2000s. The fashions divide by sex: -son reached {r:spelling_ends_with_son_1980_m} of men's names in the 1980s, and doubled consonants {r:spelling_doubled_letters_2010_f} of women's names in the 2010s.",
+        "pt": "Nomes com k, w ou y, th, consoante dobrada ou terminação -son e -ton passaram de {r:spelling_any_feature_1950_all} dos nascidos nos anos 1950 para {r:spelling_any_feature_2000_all} dos nascidos nos anos 2000. Essas modas se dividem por sexo: -son chegou a {r:spelling_ends_with_son_1980_m} dos nomes masculinos nos anos 1980, e as consoantes dobradas, a {r:spelling_doubled_letters_2010_f} dos femininos nos anos 2010."
       }
     },
     {
@@ -26,6 +26,10 @@
       "label": {
         "en": "Top names",
         "pt": "Nomes mais comuns"
+      },
+      "finding": {
+        "en": "Among people with women’s names, the ten most common accounted for {r:top_ten_f_1950} of those born in the 1950s, {r:top_ten_f_1990} in the 1990s and {r:top_ten_f_2020} in the 2020s. Among people with men’s names, the corresponding shares were {r:top_ten_m_1950}, {r:top_ten_m_1990} and {r:top_ten_m_2020}.",
+        "pt": "Entre as pessoas com nomes femininos, os dez nomes mais comuns reuniam {r:top_ten_f_1950} das nascidas nos anos 1950, {r:top_ten_f_1990} das nascidas nos anos 1990 e {r:top_ten_f_2020} das nascidas nos anos 2020. Entre as pessoas com nomes masculinos, as proporções foram {r:top_ten_m_1950}, {r:top_ten_m_1990} e {r:top_ten_m_2020}."
       }
     },
     {
@@ -33,6 +37,10 @@
       "label": {
         "en": "Generations",
         "pt": "Gerações"
+      },
+      "finding": {
+        "en": "Jéssica was the most distinctive name of the 1990s, and Gael of the 2020s. Of the people named Jéssica in the census, {r:jessica_peak_share} were born in the 1990s. For Gael, {r:gael_peak_share} were born in the 2020s.",
+        "pt": "Jéssica foi o nome mais característico dos anos 1990, e Gael, dos anos 2020. Das pessoas chamadas Jéssica no censo, {r:jessica_peak_share} nasceram nos anos 1990. Das pessoas chamadas Gael, {r:gael_peak_share} nasceram nos anos 2020."
       }
     },
     {
@@ -40,6 +48,14 @@
       "label": {
         "en": "Life cycles",
         "pt": "Ciclos de vida"
+      },
+      "finding": {
+        "en": "One group of {r:comeback_group_size} names lost share until the 1970s and then grew again. It includes João, Pedro and Miguel.",
+        "pt": "Um grupo de {r:comeback_group_size} nomes perdeu participação até os anos 1970 e depois voltou a crescer. Nele estão João, Pedro e Miguel."
+      },
+      "limit": {
+        "en": "The grouping depends on how many clusters are fitted.",
+        "pt": "O agrupamento depende do número de grupos ajustados."
       }
     }
   ]

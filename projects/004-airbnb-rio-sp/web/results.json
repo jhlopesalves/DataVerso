@@ -1,0 +1,101 @@
+{
+  "edition": "004",
+  "records": {
+    "rec_error_margin": {
+      "decimals": 0,
+      "estimate": 20.0,
+      "lower": null,
+      "quantity": "absolute percentage error margin marked on the REC figure",
+      "source": "results/rec_differences.csv, city=rio-de-janeiro; model=lgbm; baseline_model=ridge; rung=1; margin=0.2",
+      "unit": "percent",
+      "upper": null
+    },
+    "rio_rec_new_listing_difference": {
+      "baseline": "ridge",
+      "decimals": 1,
+      "difference": true,
+      "estimate": 9.539570628641385,
+      "interval": "95% simultaneous",
+      "lower": 6.550142487994709,
+      "margin": 0.2,
+      "model": "LightGBM",
+      "quantity": "difference in share of predictions within the error margin",
+      "source": "results/rec_differences.csv, city=rio-de-janeiro; model=lgbm; baseline_model=ridge; rung=1; margin=0.2",
+      "test": "rio-de-janeiro",
+      "train": "rio-de-janeiro",
+      "unit": "percentage_points",
+      "upper": 12.528998769288064,
+      "validation": "random"
+    },
+    "rio_structure_shap_factor": {
+      "decimals": 2,
+      "estimate": 1.390743066024622,
+      "family": "structure",
+      "lower": 1.3574766729680074,
+      "model": "LightGBM",
+      "quantity": "exponential of the mean absolute SHAP contribution",
+      "source": "results/shap_importance.csv, model_city=rio-de-janeiro; evaluation_city=rio-de-janeiro; scope=family; family=structure",
+      "test": "rio-de-janeiro",
+      "train": "rio-de-janeiro",
+      "unit": "factor",
+      "upper": 1.4544089596335619
+    },
+    "rio_transfer_ratio": {
+      "decimals": 2,
+      "estimate": 0.7806308132905211,
+      "lower": 0.7111809512940889,
+      "model": "LightGBM",
+      "quantity": "median ratio of predicted price to listed price",
+      "source": "results/transfer.csv, source_city=são-paulo; target_city=rio-de-janeiro; model=lgbm; metric=level_log",
+      "test": "rio-de-janeiro",
+      "train": "são-paulo",
+      "unit": "factor",
+      "upper": 0.9541990426562927,
+      "validation": "transfer"
+    },
+    "sp_rec_new_listing_difference": {
+      "baseline": "ridge",
+      "decimals": 1,
+      "difference": true,
+      "estimate": 13.436625678884633,
+      "interval": "95% simultaneous",
+      "lower": 10.528781940770955,
+      "margin": 0.2,
+      "model": "LightGBM",
+      "quantity": "difference in share of predictions within the error margin",
+      "source": "results/rec_differences.csv, city=são-paulo; model=lgbm; baseline_model=ridge; rung=1; margin=0.2",
+      "test": "são-paulo",
+      "train": "são-paulo",
+      "unit": "percentage_points",
+      "upper": 16.344469416998315,
+      "validation": "random"
+    },
+    "sp_structure_shap_factor": {
+      "decimals": 2,
+      "estimate": 1.173785614394527,
+      "family": "structure",
+      "lower": 1.1498275937317173,
+      "model": "LightGBM",
+      "quantity": "exponential of the mean absolute SHAP contribution",
+      "source": "results/shap_importance.csv, model_city=são-paulo; evaluation_city=são-paulo; scope=family; family=structure",
+      "test": "são-paulo",
+      "train": "são-paulo",
+      "unit": "factor",
+      "upper": 1.2106078698178895
+    },
+    "sp_transfer_ratio": {
+      "decimals": 2,
+      "estimate": 1.2423638549113076,
+      "lower": 1.170051352513362,
+      "model": "LightGBM",
+      "quantity": "median ratio of predicted price to listed price",
+      "source": "results/transfer.csv, source_city=rio-de-janeiro; target_city=são-paulo; model=lgbm; metric=level_log",
+      "test": "são-paulo",
+      "train": "rio-de-janeiro",
+      "unit": "factor",
+      "upper": 1.3032947397677888,
+      "validation": "transfer"
+    }
+  },
+  "schema": 1
+}

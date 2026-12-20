@@ -1,0 +1,152 @@
+{
+  "edition": "002",
+  "records": {
+    "comeback_group_size": {
+      "clusters": 6,
+      "decimals": 0,
+      "estimate": 57,
+      "lower": null,
+      "quantity": "number of distinct first names in the comeback group",
+      "source": "results/life_cycle_robustness.csv, comparison=resolution; k=6",
+      "unit": "count",
+      "upper": null
+    },
+    "gael_peak_share": {
+      "birth_decade": 2020,
+      "decimals": 0,
+      "estimate": 86.99136423458994,
+      "lower": null,
+      "name": "gael",
+      "quantity": "share of listed bearers born in the peak decade",
+      "source": "results/peak_distinctive_names.csv, decade=2020; rank=1; name=gael",
+      "unit": "percent",
+      "upper": null
+    },
+    "jessica_peak_share": {
+      "birth_decade": 1990,
+      "decimals": 0,
+      "estimate": 72.67512895586844,
+      "lower": null,
+      "name": "jessica",
+      "quantity": "share of listed bearers born in the peak decade",
+      "source": "results/peak_distinctive_names.csv, decade=1990; rank=1; name=jessica",
+      "unit": "percent",
+      "upper": null
+    },
+    "spelling_any_feature_1950_all": {
+      "birth_decade": 1950,
+      "decimals": 0,
+      "estimate": 4.044585966998613,
+      "lower": null,
+      "pattern": "any_feature",
+      "quantity": "share of listed people whose first name matches the pattern",
+      "sex_class": "all",
+      "source": "results/spelling_by_decade.csv, decade=1950; pattern=any_feature; sex_class=all",
+      "unit": "percent",
+      "upper": null
+    },
+    "spelling_any_feature_2000_all": {
+      "birth_decade": 2000,
+      "decimals": 0,
+      "estimate": 20.0428723868787,
+      "lower": null,
+      "pattern": "any_feature",
+      "quantity": "share of listed people whose first name matches the pattern",
+      "sex_class": "all",
+      "source": "results/spelling_by_decade.csv, decade=2000; pattern=any_feature; sex_class=all",
+      "unit": "percent",
+      "upper": null
+    },
+    "spelling_doubled_letters_2010_f": {
+      "birth_decade": 2010,
+      "decimals": 0,
+      "estimate": 9.002086060621771,
+      "lower": null,
+      "pattern": "doubled_letters",
+      "quantity": "share of listed people whose first name matches the pattern",
+      "sex_class": "f",
+      "source": "results/spelling_by_decade.csv, decade=2010; pattern=doubled_letters; sex_class=f",
+      "unit": "percent",
+      "upper": null
+    },
+    "spelling_ends_with_son_1980_m": {
+      "birth_decade": 1980,
+      "decimals": 0,
+      "estimate": 9.141539917671992,
+      "lower": null,
+      "pattern": "ends_with_son",
+      "quantity": "share of listed people whose first name matches the pattern",
+      "sex_class": "m",
+      "source": "results/spelling_by_decade.csv, decade=1980; pattern=ends_with_son; sex_class=m",
+      "unit": "percent",
+      "upper": null
+    },
+    "top_ten_f_1950": {
+      "birth_decade": 1950,
+      "decimals": 0,
+      "estimate": 41.30322520640656,
+      "lower": null,
+      "quantity": "share of listed people with one of the ten commonest names",
+      "sex_class": "f",
+      "source": "results/concentration_by_sex_class.csv, decade=1950; sex_class=f",
+      "unit": "percent",
+      "upper": null
+    },
+    "top_ten_f_1990": {
+      "birth_decade": 1990,
+      "decimals": 0,
+      "estimate": 18.660089175113097,
+      "lower": null,
+      "quantity": "share of listed people with one of the ten commonest names",
+      "sex_class": "f",
+      "source": "results/concentration_by_sex_class.csv, decade=1990; sex_class=f",
+      "unit": "percent",
+      "upper": null
+    },
+    "top_ten_f_2020": {
+      "birth_decade": 2020,
+      "decimals": 0,
+      "estimate": 33.441167750435255,
+      "lower": null,
+      "quantity": "share of listed people with one of the ten commonest names",
+      "sex_class": "f",
+      "source": "results/concentration_by_sex_class.csv, decade=2020; sex_class=f",
+      "unit": "percent",
+      "upper": null
+    },
+    "top_ten_m_1950": {
+      "birth_decade": 1950,
+      "decimals": 0,
+      "estimate": 41.60069914808277,
+      "lower": null,
+      "quantity": "share of listed people with one of the ten commonest names",
+      "sex_class": "m",
+      "source": "results/concentration_by_sex_class.csv, decade=1950; sex_class=m",
+      "unit": "percent",
+      "upper": null
+    },
+    "top_ten_m_1990": {
+      "birth_decade": 1990,
+      "decimals": 0,
+      "estimate": 19.728705306206546,
+      "lower": null,
+      "quantity": "share of listed people with one of the ten commonest names",
+      "sex_class": "m",
+      "source": "results/concentration_by_sex_class.csv, decade=1990; sex_class=m",
+      "unit": "percent",
+      "upper": null
+    },
+    "top_ten_m_2020": {
+      "birth_decade": 2020,
+      "decimals": 0,
+      "estimate": 30.388438156775248,
+      "lower": null,
+      "quantity": "share of listed people with one of the ten commonest names",
+      "sex_class": "m",
+      "source": "results/concentration_by_sex_class.csv, decade=2020; sex_class=m",
+      "unit": "percent",
+      "upper": null
+    }
+  },
+  "schema": 1
+}
