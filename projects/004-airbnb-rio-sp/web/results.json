@@ -122,6 +122,30 @@
       "upper": 16.344469416998315,
       "validation": "random"
     },
+    "sp_rec_transfer_first_margin": {
+      "decimals": 1,
+      "estimate": 20.5,
+      "interval": "95% simultaneous",
+      "lower": null,
+      "quantity": "first margin in the run above 20% with upper_95 below zero",
+      "source": "results/rec_differences.csv, city=são-paulo; model=lgbm; baseline_model=ridge; rung=4; margin=0.205",
+      "test": "são-paulo",
+      "train": "rio-de-janeiro",
+      "unit": "percent",
+      "upper": null
+    },
+    "sp_rec_transfer_last_margin": {
+      "decimals": 0,
+      "estimate": 58.0,
+      "interval": "95% simultaneous",
+      "lower": null,
+      "quantity": "last margin in the run above 20% with upper_95 below zero",
+      "source": "results/rec_differences.csv, city=são-paulo; model=lgbm; baseline_model=ridge; rung=4; margin=0.58",
+      "test": "são-paulo",
+      "train": "rio-de-janeiro",
+      "unit": "percent",
+      "upper": null
+    },
     "sp_structure_shap_factor": {
       "decimals": 2,
       "estimate": 1.173785614394527,

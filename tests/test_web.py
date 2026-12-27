@@ -48,8 +48,12 @@ UNITS = {
     "minutes",
     "index_points",
 }
-# This published English currency amount is the binning step, not an estimate.
-THRESHOLDS = {("001", "04_round_numbers", "en"): ("R$ 50,000",)}
+# The binning step and confidence level are design choices, not estimates.
+THRESHOLDS = {
+    ("001", "04_round_numbers", "en"): ("R$ 50,000",),
+    ("004", "01_rec_difference", "en"): ("the 95% band",),
+    ("004", "01_rec_difference", "pt"): ("a faixa de 95%",),
+}
 
 
 CATALOGUE = _read(ROOT / "catalogue.json")["editions"]
@@ -244,3 +248,16 @@ def test_crops_match_the_published_images(entry: Json) -> None:
                 for x, y in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))
             ]
             assert errors[0] < min(errors[1:]), f"{stem}_{lang}"
+
+
+def test_rec_transfer_run() -> None:
+    """The 20% band still crosses zero. The next 76 grid points exclude it."""
+    web = ROOT / "projects/004-airbnb-rio-sp/web"
+    records = _read(web / "results.json")["records"]
+    assert records["sp_rec_transfer_first_margin"]["estimate"] == 20.5
+    assert records["sp_rec_transfer_last_margin"]["estimate"] == 58
+    assert [f["stem"] for f in _read(web / "edition.json")["figures"]] == [
+        "01_rec_difference",
+        "02_ladder",
+        "03_shap_families",
+    ]
