@@ -1,10 +1,12 @@
 """Select the Airbnb results cited by the introduction and figure findings."""
 
-from math import exp
+import csv
+from math import exp, isfinite
 from pathlib import Path
 from typing import Any
 
 from export_results import csv_row, record
+from export_results import source as row_source
 
 CITY_KEYS = {"rio": "rio-de-janeiro", "sp": "são-paulo"}
 
@@ -112,4 +114,47 @@ def build_records(directory: Path) -> dict[str, Any]:
                 source,
                 quantity="absolute percentage error margin marked on the REC figure",
             )
+    records.update(_transfer_margins(directory / "rec_differences.csv"))
     return records
+
+
+def _transfer_margins(path: Path) -> dict[str, Any]:
+    """Follow the simultaneous band from 20% to its first return to zero."""
+    selector = {
+        "city": CITY_KEYS["sp"],
+        "model": "lgbm",
+        "baseline_model": "ridge",
+        "rung": "4",
+    }
+    with path.open(encoding="utf-8", newline="") as stream:
+        rows = sorted(
+            (float(row["margin"]), float(row["upper_95"]))
+            for row in csv.DictReader(stream)
+            if selector.items() <= row.items() and float(row["margin"]) >= 0.2
+        )
+    if not rows or rows[0][0] != 0.2 or not isfinite(rows[0][1]) or rows[0][1] < 0:
+        raise ValueError("Expected the upper band to reach zero at 20%")
+    run = []
+    for step, (margin, upper) in enumerate(rows[1:], start=41):
+        if margin != step / 200 or not isfinite(upper):
+            raise ValueError("Expected a finite upper band every 0.5 percentage points")
+        if upper >= 0:
+            break
+        run.append(margin)
+    else:
+        raise ValueError("Missing the end of the negative REC run")
+    if not run:
+        raise ValueError("Expected a negative upper band immediately above 20%")
+    return {
+        f"sp_rec_transfer_{end}_margin": record(
+            round(100 * margin, 1),
+            "percent",
+            0 if round(100 * margin, 1).is_integer() else 1,
+            row_source(path, {**selector, "margin": margin}),
+            quantity=f"{end} margin in the run above 20% with upper_95 below zero",
+            train=CITY_KEYS["rio"],
+            test=CITY_KEYS["sp"],
+            interval="95% simultaneous",
+        )
+        for end, margin in (("first", run[0]), ("last", run[-1]))
+    }
